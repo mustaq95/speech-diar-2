@@ -1,10 +1,6 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Labbayk Umrah Journey</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#070a0e">
-<title>Labbayk · Mustaq &amp; Ghuncha</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -13,7 +9,7 @@
   --bg:#070a0e; --ink:#f4eee3; --mute:#a59f93; --faint:#6b675f;
   --gold:#d9b26f; --gold2:#f3d79c; --teal:#0f4c4a; --line:rgba(244,238,227,.09);
   --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.08);
-  --r:30px; --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif; --ar:'Amiri',serif;
+  --r:30px; color-scheme:dark; --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif; --ar:'Amiri',serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -27,7 +23,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-fo
 @keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.12)}}
 .stars{position:fixed;inset:0;z-index:-1;background-image:radial-gradient(1px 1px at 20% 30%,#fff8 50%,transparent),radial-gradient(1px 1px at 70% 12%,#fff6 50%,transparent),radial-gradient(1px 1px at 85% 40%,#fff5 50%,transparent),radial-gradient(1px 1px at 35% 8%,#fff7 50%,transparent),radial-gradient(1px 1px at 55% 22%,#fff4 50%,transparent),radial-gradient(1.5px 1.5px at 10% 18%,#fff9 50%,transparent);opacity:.6}
 
-.wrap{max-width:520px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 120px}
+.wrap{max-width:520px;margin:0 auto;padding-block:20px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .brand{font:500 13px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 .brand b{font-family:var(--ar);font-size:20px;letter-spacing:0;margin-left:6px;color:var(--gold2)}
@@ -163,10 +159,27 @@ h2 em{font-style:italic;color:var(--gold2)}
 .ev b{font-weight:500;display:block}
 .ev p{font-size:13px;color:var(--mute)}
 .sug{font-size:11px;color:var(--faint);text-align:center;margin-top:10px}
+.wx{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.wx div{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.25);border:1px solid var(--line);flex:1 1 140px;min-width:0}
+.wx .ic{font-size:22px;line-height:1}
+.wx b{font:500 20px var(--serif);font-variant-numeric:tabular-nums}
+.wx small{display:block;font-size:11px;color:var(--mute)}
+.wx a{color:var(--gold2);font-size:11px}
+.wxtip{font-size:12.5px;color:var(--gold2);margin:-6px 0 12px}
+.week button .t{display:block;font-size:10px;color:inherit;opacity:.8;margin-top:3px;font-variant-numeric:tabular-nums}
+.del{all:unset;cursor:pointer;color:var(--faint);font-size:18px;line-height:1;padding:4px 8px;border-radius:8px;margin-left:auto}
+.del:hover,.del:focus-visible{color:#f0a493;background:rgba(240,164,147,.1)}
+.ev{grid-template-columns:54px 14px 1fr auto}
+.add{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.add input{flex:1 1 120px;min-width:0;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink);font:14px var(--sans)}
+.add input.tm{flex:0 0 76px}
+.add button{all:unset;cursor:pointer;padding:10px 16px;border-radius:14px;background:var(--ink);color:#111;font-weight:500;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 
 /* packing */
-.pack label{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14.5px}
-.pack label:first-of-type{border-top:0}
+.pack .row{display:flex;align-items:center;border-top:1px solid var(--line)}
+.pack .row:first-child{border-top:0}
+.pack label{flex:1;display:flex;gap:12px;align-items:center;padding:12px 0;cursor:pointer;font-size:14.5px}
 .pack input{appearance:none;width:22px;height:22px;border-radius:8px;border:1.5px solid var(--faint);display:grid;place-items:center;flex:none;transition:.2s}
 .pack input:checked{background:var(--gold);border-color:var(--gold)}
 .pack input:checked::after{content:"✓";color:#1a1205;font-size:13px;font-weight:700}
@@ -180,12 +193,10 @@ nav.dock a{color:var(--mute);text-decoration:none;font-size:12px;padding:10px 14
 nav.dock a:hover,nav.dock a.on{background:var(--ink);color:#111}
 footer{text-align:center;color:var(--faint);font-size:12px;margin-top:50px}
 footer .ar{font:400 22px var(--ar);color:var(--gold);display:block;margin-bottom:6px}
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s,transform .8s}
-.reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.sky i,.chip .live{animation:none}.reveal{opacity:1;transform:none}}
+.reveal{transition:transform .8s}
+.reveal:not(.in){transform:translateY(10px)}
+@media (prefers-reduced-motion:reduce){.sky i,.chip .live{animation:none}.reveal{transform:none!important}}
 </style>
-</head>
-<body>
 <div class="sky"><i></i><i></i><i></i></div><div class="stars"></div>
 
 <div class="wrap">
@@ -328,6 +339,18 @@ const DAYS = [
     ['16:55','Land at Abu Dhabi','Alhamdulillah.', true],
   ]},
 ];
+// shortcut: typical conditions for these dates (Weather25/AccuWeather climatology, checked 30 Nov 2026); the page sandbox cannot call a live weather API, so each card links to a live forecast.
+const WXLINK = {auh:'https://www.timeanddate.com/weather/united-arab-emirates/abu-dhabi/ext', mk:'https://www.timeanddate.com/weather/saudi-arabia/makkah/ext', md:'https://www.timeanddate.com/weather/saudi-arabia/medina/ext'};
+const WX = {
+  '2026-12-01':[['auh','Abu Dhabi','☀︎',27,21]],
+  '2026-12-02':[['mk','Makkah','⛅︎',30,22]],
+  '2026-12-03':[['mk','Makkah','☀︎',30,22]],
+  '2026-12-04':[['mk','Makkah','☀︎',31,22]],
+  '2026-12-05':[['mk','Makkah','☀︎',30,22],['md','Madinah','☀︎',27,15]],
+  '2026-12-06':[['md','Madinah','⛅︎',27,15]],
+  '2026-12-07':[['md','Madinah','☀︎',26,15],['auh','Abu Dhabi','☀︎',27,21]],
+};
+const wxTip = hi => hi>=30 ? 'Hot by midday: do Tawaf after Isha or before Fajr, and carry water and an umbrella.' : 'Mild days, cool nights: pack a light layer for Fajr.';
 const RITES = [
   {k:'ihram', t:'Ihram', s:'At Abu Dhabi, before the Miqat', b:`<ul><li>Ghusl, then perfume on the body (not on the Ihram clothes).</li><li><span class="you">Mustaq</span>Two white unstitched sheets and sandals that leave the ankles bare.</li><li><span class="you">Ghuncha</span>Any modest clothing. No niqab or gloves.</li><li>Once in Ihram: no perfume, no cutting hair or nails, no arguing.</li></ul>`},
   {k:'niyyah', t:'Niyyah & Talbiyah', s:'When the crew announces the Miqat', d:['talbiyah','niyyah'], b:`<p>Make the intention in your heart and say it aloud. Then keep repeating the Talbiyah until you see the Ka‘bah. Mustaq says it aloud; Ghuncha says it softly.</p>`},
@@ -352,6 +375,7 @@ const fmtTime = (iso, tz) => new Date(iso).toLocaleTimeString('en-GB',{hour:'2-d
 const fmtDate = (iso, tz) => new Date(iso).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:tz});
 const tzOf = code => code==='AUH' ? 'Asia/Dubai' : 'Asia/Riyadh';
 const ksaDay = d => d.toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dua = k => { const x = DUAS[k]; return `<div class="dua"><p class="when">${x.w}</p><p class="ar">${x.ar}</p><p class="tr">${x.tr}</p><p class="en">${x.en}</p></div>`; };
 const nowD = () => { const q = new URLSearchParams(location.search).get('now'); return q ? new Date(q) : new Date(); }; // ?now=ISO for previewing any day
 
@@ -375,7 +399,7 @@ function week(){
   $('#week').innerHTML = DAYS.map(d=>{
     const dt = new Date(d.d+'T12:00:00+03:00');
     const cls = [d.city, d.d===today?'today':'', d.d<today?'past':''].join(' ');
-    return `<button class="${cls}" data-d="${d.d}">${dt.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,1)}<b>${dt.getDate()}</b><span class="dot"></span></button>`;
+    return `<button class="${cls}" data-d="${d.d}">${dt.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,1)}<b>${dt.getDate()}</b><span class="t">${WX[d.d][0][3]}°</span><span class="dot"></span></button>`;
   }).join('');
   $('#dayTabs').innerHTML = DAYS.map(d=>`<button data-d="${d.d}">${d.short} · ${d.title}</button>`).join('');
   document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ showDay(b.dataset.d); if(b.closest('#week')) $('#plan').scrollIntoView(); });
@@ -385,7 +409,15 @@ function week(){
 function showDay(id){
   const d = DAYS.find(x=>x.d===id);
   document.querySelectorAll('#dayTabs button').forEach(b=>b.classList.toggle('on', b.dataset.d===id));
-  $('#dayView').innerHTML = `<div class="place ${d.city}"><span class="cityar">${d.ar}</span><p class="city">${d.cityName}</p><h3>${d.title}</h3><p class="sub">${d.sub}</p>${d.ev.map(e=>`<div class="ev ${e[3]?'key':''}"><time>${e[0]}</time><span class="ln"></span><div><b>${e[1]}</b>${e[2]?`<p>${e[2]}</p>`:''}</div></div>`).join('')}</div>`;
+  const on=$('#dayTabs .on'); $('#dayTabs').scrollLeft = on.offsetLeft - 16;
+  const ev = store.get('ev_'+id, d.ev), wx = WX[id];
+  $('#dayView').innerHTML = `<div class="place ${d.city}"><span class="cityar">${d.ar}</span><p class="city">${d.cityName}</p><h3>${d.title}</h3><p class="sub">${d.sub}</p>
+    <div class="wx">${wx.map(w=>`<div><span class="ic" aria-hidden="true">${w[2]}</span><span><b>${w[3]}° / ${w[4]}°</b><small>${w[1]} · typical · <a href="${WXLINK[w[0]]}" target="_blank" rel="noopener">live forecast</a></small></span></div>`).join('')}</div>
+    <p class="wxtip">${wxTip(Math.max(...wx.map(w=>w[3])))}</p>
+    ${ev.map((e,i)=>`<div class="ev ${e[3]?'key':''}"><time>${esc(e[0])}</time><span class="ln"></span><div><b>${esc(e[1])}</b>${e[2]?`<p>${esc(e[2])}</p>`:''}</div><button class="del" data-i="${i}" aria-label="Delete ${esc(e[1])}">×</button></div>`).join('')}
+    <form class="add" id="evform"><input class="tm" id="evtime" placeholder="Time" aria-label="Time"><input id="evtitle" placeholder="Add to this day…" aria-label="New plan item" required><button>Add</button></form></div>`;
+  document.querySelectorAll('#dayView .del').forEach(b=>b.onclick=()=>{ const e=store.get('ev_'+id,d.ev).slice(); e.splice(+b.dataset.i,1); store.set('ev_'+id,e); showDay(id); });
+  $('#evform').onsubmit = f=>{ f.preventDefault(); const t=$('#evtitle').value.trim(); if(!t) return; store.set('ev_'+id,[...store.get('ev_'+id,d.ev),[$('#evtime').value.trim()||'—',t,'']]); showDay(id); };
 }
 
 // ---------- boarding passes ----------
@@ -443,14 +475,17 @@ function ring(){
 }
 $('#tap').onclick = ()=>{ const n=store.get('n_'+mode,0); if(n<7){ store.set('n_'+mode,n+1); navigator.vibrate?.(n===6?[60,60,120]:30); ring(); } };
 $('#undo').onclick = ()=>{ store.set('n_'+mode, Math.max(0,store.get('n_'+mode,0)-1)); ring(); };
-$('#reset').onclick = ()=>{ if(confirm('Reset the counter?')){ store.set('n_'+mode,0); ring(); } };
+$('#reset').onclick = e=>{ const b=e.currentTarget; if(b.dataset.arm){ store.set('n_'+mode,0); delete b.dataset.arm; b.textContent='Reset'; ring(); } else { b.dataset.arm=1; b.textContent='Tap again to reset'; setTimeout(()=>{ delete b.dataset.arm; b.textContent='Reset'; },3000); } };
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ mode=b.dataset.m; store.set('mode',mode); ring(); });
 
 // ---------- packing ----------
 function pack(){
-  const got = store.get('pack',[]);
-  $('#packlist').innerHTML = PACK.map((p,i)=>`<label><input type="checkbox" data-i="${i}" ${got.includes(i)?'checked':''}><span>${p}</span></label>`).join('');
-  document.querySelectorAll('#packlist input').forEach(c=>c.onchange=()=>{ const g=store.get('pack',[]).filter(x=>x!==+c.dataset.i); if(c.checked) g.push(+c.dataset.i); store.set('pack',g); });
+  const items = store.get('packItems', PACK), got = store.get('packed',[]);
+  $('#packlist').innerHTML = items.map((p,i)=>`<div class="row"><label><input type="checkbox" id="pk${i}" data-t="${esc(p)}" ${got.includes(p)?'checked':''}><span>${esc(p)}</span></label><button class="del" data-i="${i}" aria-label="Delete ${esc(p)}">×</button></div>`).join('')
+    + `<form class="add" id="packform"><input id="packnew" placeholder="Add an item…" aria-label="New packing item" required><button>Add</button></form>`;
+  document.querySelectorAll('#packlist input[type=checkbox]').forEach(c=>c.onchange=()=>{ const t=c.dataset.t, g=store.get('packed',[]).filter(x=>x!==t); if(c.checked) g.push(t); store.set('packed',g); });
+  document.querySelectorAll('#packlist .del').forEach(b=>b.onclick=()=>{ const it=store.get('packItems',PACK).slice(); it.splice(+b.dataset.i,1); store.set('packItems',it); pack(); });
+  $('#packform').onsubmit = f=>{ f.preventDefault(); const t=$('#packnew').value.trim(); if(t){ store.set('packItems',[...store.get('packItems',PACK),t]); pack(); $('#packnew').focus(); } };
 }
 
 // ---------- reveal + dock ----------
@@ -464,5 +499,3 @@ console.assert(fmtTime(FLIGHTS[0].dep,'Asia/Dubai')==='23:35' && fmtTime(FLIGHTS
 
 hero(); setInterval(hero,1000); week(); passes(); rites(); ring(); pack();
 </script>
-</body>
-</html>
