@@ -70,22 +70,13 @@ h2 em{font-style:italic;color:var(--gold2)}
 .pass .head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 0;font-size:12px;color:var(--mute)}
 .pass .head b{color:var(--ink);font-weight:600;letter-spacing:.04em}
 .tag{font-size:11px;padding:4px 10px;border-radius:99px;background:rgba(126,226,184,.12);color:#9de8c8}
-.tag.warn{background:rgba(217,178,111,.14);color:var(--gold2)}
-.route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 20px 16px}
+.route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 20px 20px}
 .route .c{font:500 40px/1 var(--serif);letter-spacing:-.02em}
 .route .n{font-size:12px;color:var(--mute);margin-top:4px}
 .route .t{font:500 17px var(--sans);margin-top:10px;font-variant-numeric:tabular-nums}
 .route .r{text-align:right}
 .plane{display:flex;flex-direction:column;align-items:center;color:var(--gold);font-size:11px;gap:4px;padding:0 10px}
 .plane svg{width:86px}
-.perf{position:relative;height:1px;margin:0 20px;border-top:1px dashed rgba(244,238,227,.18)}
-.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
-.perf::before{left:-31px}.perf::after{right:-31px}
-.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 20px 18px;font-size:11px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
-.meta b{display:block;font:500 14px var(--sans);color:var(--ink);text-transform:none;letter-spacing:0;margin-top:3px}
-.pnr{all:unset;font:500 14px var(--sans);color:var(--gold2);width:100%;border-bottom:1px dashed var(--faint);text-transform:uppercase}
-.pnr::placeholder{color:var(--faint);text-transform:none}
-.note{font-size:12.5px;color:var(--gold2);padding:0 20px 16px;line-height:1.5}
 
 /* ring counter (How We Feel) */
 .counter{text-align:center;padding:26px 18px}
@@ -184,8 +175,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .pack input:checked{background:var(--gold);border-color:var(--gold)}
 .pack input:checked::after{content:"✓";color:#1a1205;font-size:13px;font-weight:700}
 .pack input:checked+span{color:var(--faint);text-decoration:line-through}
-.alert{display:flex;gap:12px;align-items:flex-start;border-radius:22px;padding:14px 16px;background:rgba(217,178,111,.1);border:1px solid rgba(217,178,111,.25);font-size:13.5px;color:#eadcbf;margin-bottom:14px}
-.alert b{color:var(--gold2)}
 
 /* nav */
 nav.dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:99px;background:rgba(20,22,24,.7);backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);z-index:9;box-shadow:0 10px 40px rgba(0,0,0,.5)}
@@ -265,7 +254,6 @@ footer .ar{font:400 22px var(--ar);color:var(--gold);display:block;margin-bottom
   <section id="pack" class="reveal">
     <p class="eyebrow">Before Abu Dhabi</p>
     <h2>Pack <em>light</em></h2>
-    <div class="alert"><span>⚖︎</span><div><b>Cabin bags only: 7&nbsp;kg each.</b> Both of your Etihad tickets show 0&nbsp;kg checked baggage. Add a bag on etihad.com before the flight, or pack within the limit. Zamzam water needs checked baggage.</div></div>
     <div class="card pack" id="packlist"></div>
   </section>
 
@@ -282,9 +270,8 @@ footer .ar{font:400 22px var(--ar);color:var(--gold);display:block;margin-bottom
 <script>
 // ---------- data (confirmed from Gmail: Happyfares refs HBCD2MHG / HBCD2PJR) ----------
 const FLIGHTS = [
-  {id:'out', no:'EY 601', from:['AUH','Abu Dhabi'], to:['JED','Jeddah'], dep:'2026-12-01T23:35:00+04:00', arr:'2026-12-02T01:50:00+03:00', dur:'3h 15m', who:'Mustaq · Ghuncha', status:'Confirmed'},
-  {id:'ret', no:'EY 632', from:['MED','Madinah'], to:['AUH','Abu Dhabi'], dep:'2026-12-07T13:30:00+03:00', arr:'2026-12-07T16:55:00+04:00', dur:'2h 25m', who:'Check name', status:'Confirmed',
-   note:'The return ticket in Gmail is booked under a different passenger. Check that you both have a seat on this flight.'}
+  {id:'out', no:'EY 601', from:['AUH','Abu Dhabi'], to:['JED','Jeddah'], dep:'2026-12-01T23:35:00+04:00', arr:'2026-12-02T01:50:00+03:00', dur:'3h 15m'},
+  {id:'ret', no:'EY 632', from:['MED','Madinah'], to:['AUH','Abu Dhabi'], dep:'2026-12-07T13:30:00+03:00', arr:'2026-12-07T16:55:00+04:00', dur:'2h 25m'}
 ];
 // Milestones drive the hero headline + countdown.
 const MILESTONES = [
@@ -422,21 +409,15 @@ function showDay(id){
 
 // ---------- boarding passes ----------
 function passes(){
-  const pnr = store.get('pnr',{});
   $('#passes').innerHTML = FLIGHTS.map(f=>`
   <div class="pass">
-    <div class="head"><b>ETIHAD · ${f.no}</b><span class="tag ${f.note?'warn':''}">${f.status}</span></div>
+    <div class="head"><b>ETIHAD · ${f.no}</b><span class="tag">Confirmed</span></div>
     <div class="route">
       <div><div class="c">${f.from[0]}</div><div class="n">${f.from[1]}</div><div class="t">${fmtTime(f.dep,tzOf(f.from[0]))}</div><div class="n">${fmtDate(f.dep,tzOf(f.from[0]))}</div></div>
       <div class="plane"><svg viewBox="0 0 90 20"><path d="M2 10h86" stroke="currentColor" stroke-dasharray="2 4"/><path d="M45 4l8 6-8 6v-4h-6v-4h6z" fill="currentColor"/></svg>${f.dur}</div>
       <div class="r"><div class="c">${f.to[0]}</div><div class="n">${f.to[1]}</div><div class="t">${fmtTime(f.arr,tzOf(f.to[0]))}</div><div class="n">${fmtDate(f.arr,tzOf(f.to[0]))}</div></div>
     </div>
-    <div class="perf"></div>
-    <div class="meta"><div>Passengers<b>${f.who}</b></div><div>Baggage<b>7 kg cabin</b></div><div>PNR<input class="pnr" data-f="${f.id}" maxlength="6" placeholder="tap to add" value="${pnr[f.id]||''}"></div></div>
-    ${f.note?`<p class="note">⚠︎ ${f.note}</p>`:''}
   </div>`).join('');
-  // PNR stays on this device only — the repo is public.
-  document.querySelectorAll('.pnr').forEach(i=>i.oninput=()=>{ const p=store.get('pnr',{}); p[i.dataset.f]=i.value.toUpperCase(); store.set('pnr',p); });
 }
 
 // ---------- rites ----------
