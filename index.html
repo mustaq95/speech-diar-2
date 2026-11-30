@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a0e">
+<title>Labbayk · Mustaq &amp; Ghuncha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070a0e; --ink:#f4eee3; --mute:#a59f93; --faint:#6b675f;
+  --gold:#d9b26f; --gold2:#f3d79c; --teal:#0f4c4a; --line:rgba(244,238,227,.09);
+  --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.08);
+  --r:30px; --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif; --ar:'Amiri',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* aurora */
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 70% at 50% -10%,#123a3a 0%,transparent 60%),var(--bg)}
+.sky i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
+.sky i:nth-child(1){width:60vmax;height:60vmax;left:-20vmax;top:-25vmax;background:#0f4c4a}
+.sky i:nth-child(2){width:45vmax;height:45vmax;right:-18vmax;top:10vmax;background:#5a3a14;animation-delay:-8s}
+.sky i:nth-child(3){width:40vmax;height:40vmax;left:10vmax;bottom:-25vmax;background:#1b2a4a;animation-delay:-14s}
+@keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.12)}}
+.stars{position:fixed;inset:0;z-index:-1;background-image:radial-gradient(1px 1px at 20% 30%,#fff8 50%,transparent),radial-gradient(1px 1px at 70% 12%,#fff6 50%,transparent),radial-gradient(1px 1px at 85% 40%,#fff5 50%,transparent),radial-gradient(1px 1px at 35% 8%,#fff7 50%,transparent),radial-gradient(1px 1px at 55% 22%,#fff4 50%,transparent),radial-gradient(1.5px 1.5px at 10% 18%,#fff9 50%,transparent);opacity:.6}
+
+.wrap{max-width:520px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 120px}
+header.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand{font:500 13px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.brand b{font-family:var(--ar);font-size:20px;letter-spacing:0;margin-left:6px;color:var(--gold2)}
+.pill{font-size:12px;color:var(--mute);border:1px solid var(--line);padding:6px 12px;border-radius:99px;background:var(--glass)}
+
+/* week strip (stoic) */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
+.week button{all:unset;cursor:pointer;text-align:center;padding:10px 0 8px;border-radius:18px;color:var(--mute);font-size:11px;letter-spacing:.06em;border:1px solid transparent;transition:.25s}
+.week button b{display:block;font:500 18px var(--serif);color:var(--ink);margin-top:2px}
+.week button .dot{display:block;width:5px;height:5px;border-radius:50%;margin:6px auto 0;background:var(--faint)}
+.week button.mk .dot{background:var(--gold)} .week button.md .dot{background:#7fd1c3}
+.week button.today{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d08}
+.week button.today b{color:#1a1205}
+.week button.past{opacity:.45}
+
+/* hero (pillowtalk) */
+.hero{position:relative;border-radius:36px;overflow:hidden;min-height:520px;padding:26px 24px 24px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;border:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:
+  radial-gradient(90% 60% at 80% 110%,#c78a3a 0%,transparent 60%),
+  radial-gradient(80% 70% at 0% 0%,#1d5b57 0%,transparent 65%),
+  linear-gradient(180deg,#17211f,#0d1110)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;backdrop-filter:blur(2px);background:linear-gradient(180deg,transparent 30%,rgba(7,10,14,.55))}
+.arch{position:absolute;left:50%;top:34px;transform:translateX(-50%);width:62%;max-width:250px;opacity:.9;z-index:-1}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:12px;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border:1px solid var(--line);color:var(--ink);align-self:flex-start;margin-bottom:auto}
+.chip .live{width:7px;height:7px;border-radius:50%;background:#7ee2b8;box-shadow:0 0 0 0 #7ee2b8;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}}
+.hello{color:#e9dfcf;font-size:15px;margin-bottom:6px}
+.hero h1{font:300 40px/1.06 var(--serif);letter-spacing:-.02em;margin-bottom:18px}
+.hero h1 em{font-style:italic;color:var(--gold2)}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.count div{background:rgba(0,0,0,.28);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:10px 0;text-align:center}
+.count b{display:block;font:500 26px var(--serif);font-variant-numeric:tabular-nums}
+.count span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.next{margin-top:12px;font-size:13px;color:var(--mute)}
+
+section{margin-top:44px}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+h2{font:300 30px/1.1 var(--serif);letter-spacing:-.01em;margin-bottom:18px}
+h2 em{font-style:italic;color:var(--gold2)}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(16px)}
+
+/* boarding pass */
+.pass{position:relative;border-radius:var(--r);overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border:1px solid var(--line);margin-bottom:14px}
+.pass .head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 0;font-size:12px;color:var(--mute)}
+.pass .head b{color:var(--ink);font-weight:600;letter-spacing:.04em}
+.tag{font-size:11px;padding:4px 10px;border-radius:99px;background:rgba(126,226,184,.12);color:#9de8c8}
+.tag.warn{background:rgba(217,178,111,.14);color:var(--gold2)}
+.route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 20px 16px}
+.route .c{font:500 40px/1 var(--serif);letter-spacing:-.02em}
+.route .n{font-size:12px;color:var(--mute);margin-top:4px}
+.route .t{font:500 17px var(--sans);margin-top:10px;font-variant-numeric:tabular-nums}
+.route .r{text-align:right}
+.plane{display:flex;flex-direction:column;align-items:center;color:var(--gold);font-size:11px;gap:4px;padding:0 10px}
+.plane svg{width:86px}
+.perf{position:relative;height:1px;margin:0 20px;border-top:1px dashed rgba(244,238,227,.18)}
+.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.perf::before{left:-31px}.perf::after{right:-31px}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 20px 18px;font-size:11px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.meta b{display:block;font:500 14px var(--sans);color:var(--ink);text-transform:none;letter-spacing:0;margin-top:3px}
+.pnr{all:unset;font:500 14px var(--sans);color:var(--gold2);width:100%;border-bottom:1px dashed var(--faint);text-transform:uppercase}
+.pnr::placeholder{color:var(--faint);text-transform:none}
+.note{font-size:12.5px;color:var(--gold2);padding:0 20px 16px;line-height:1.5}
+
+/* ring counter (How We Feel) */
+.counter{text-align:center;padding:26px 18px}
+.seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:99px;padding:4px;margin-bottom:22px}
+.seg button{all:unset;cursor:pointer;padding:8px 18px;border-radius:99px;font-size:13px;color:var(--mute);transition:.25s}
+.seg button.on{background:var(--ink);color:#111}
+.ringbox{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:0 auto}
+.ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringbox circle{fill:none;stroke-width:18;stroke-linecap:round;transition:stroke .4s,opacity .4s}
+.tap{all:unset;cursor:pointer;position:absolute;inset:16%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.08),rgba(0,0,0,.25));transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.tap:active{transform:scale(.96)}
+.tap b{font:300 76px/1 var(--serif);font-variant-numeric:tabular-nums}
+.tap small{font-size:12px;color:var(--mute);letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+.tap .leg{font-size:13px;color:var(--gold2);margin-top:8px;letter-spacing:0;text-transform:none}
+.ctl{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.ghost{all:unset;cursor:pointer;font-size:13px;padding:9px 16px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.ghost:hover{color:var(--ink)}
+.done-msg{margin-top:16px;font-size:14px;color:var(--gold2);min-height:22px}
+
+/* rites */
+.rites{counter-reset:r}
+.rite{border-top:1px solid var(--line)}
+.rite:first-child{border-top:0}
+.rite summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:16px 0}
+.rite summary::-webkit-details-marker{display:none}
+.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:500 16px var(--serif);border:1px solid var(--line);color:var(--gold)}
+.rite.ok .num{background:var(--gold);color:#1a1205;border-color:var(--gold)}
+.rite h3{font:500 18px var(--serif)}
+.rite p.s{font-size:12.5px;color:var(--mute)}
+.chev{color:var(--faint);transition:.25s}
+.rite[open] .chev{transform:rotate(90deg)}
+.body{padding:0 0 18px 56px;font-size:14px;color:#d8d1c4}
+.body ul{padding-left:16px;margin:6px 0 12px}
+.body li{margin:4px 0}
+.you{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(217,178,111,.14);color:var(--gold2);margin-right:4px}
+.mark{all:unset;cursor:pointer;font-size:13px;padding:8px 14px;border-radius:99px;background:var(--ink);color:#111;font-weight:500}
+.rite.ok .mark{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.bar{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .5s}
+.prog span{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* dua */
+.dua{background:linear-gradient(180deg,rgba(217,178,111,.08),rgba(217,178,111,.02));border:1px solid rgba(217,178,111,.18);border-radius:22px;padding:16px 18px;margin:10px 0}
+.dua .ar{font:400 24px/1.9 var(--ar);direction:rtl;text-align:right;color:var(--ink)}
+.dua .tr{font-style:italic;color:var(--gold2);font-size:13.5px;margin-top:6px}
+.dua .en{color:var(--mute);font-size:13px;margin-top:4px}
+.dua .when{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+
+/* timeline (Tripadvisor/Airbnb) */
+.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px;padding-bottom:2px}
+.days::-webkit-scrollbar{display:none}
+.days button{all:unset;cursor:pointer;white-space:nowrap;font-size:13px;padding:9px 15px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.days button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+.place{position:relative;border-radius:var(--r);overflow:hidden;padding:22px 20px 8px;border:1px solid var(--line)}
+.place::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.9}
+.place.auh::before{background:radial-gradient(100% 80% at 100% 0%,#3b3047,transparent 70%),#0e1016}
+.place.mk::before{background:radial-gradient(100% 80% at 100% 0%,#5a3d16,transparent 70%),#100e0b}
+.place.md::before{background:radial-gradient(100% 80% at 100% 0%,#135249,transparent 70%),#0a1110}
+.place .city{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.place h3{font:300 30px/1.1 var(--serif);margin:4px 0 4px}
+.place .cityar{font:400 22px var(--ar);color:var(--gold2);position:absolute;right:20px;top:18px;opacity:.8}
+.place .sub{color:var(--mute);font-size:13px;margin-bottom:12px}
+.ev{display:grid;grid-template-columns:54px 14px 1fr;gap:10px;padding:10px 0}
+.ev time{font:500 13px var(--sans);color:var(--mute);font-variant-numeric:tabular-nums;padding-top:1px}
+.ev .ln{position:relative}
+.ev .ln::before{content:"";position:absolute;left:6px;top:4px;width:9px;height:9px;border-radius:50%;border:2px solid var(--gold);background:var(--bg)}
+.ev .ln::after{content:"";position:absolute;left:10px;top:18px;bottom:-14px;width:1px;background:var(--line)}
+.ev:last-child .ln::after{display:none}
+.ev.key .ln::before{background:var(--gold)}
+.ev b{font-weight:500;display:block}
+.ev p{font-size:13px;color:var(--mute)}
+.sug{font-size:11px;color:var(--faint);text-align:center;margin-top:10px}
+
+/* packing */
+.pack label{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14.5px}
+.pack label:first-of-type{border-top:0}
+.pack input{appearance:none;width:22px;height:22px;border-radius:8px;border:1.5px solid var(--faint);display:grid;place-items:center;flex:none;transition:.2s}
+.pack input:checked{background:var(--gold);border-color:var(--gold)}
+.pack input:checked::after{content:"✓";color:#1a1205;font-size:13px;font-weight:700}
+.pack input:checked+span{color:var(--faint);text-decoration:line-through}
+.alert{display:flex;gap:12px;align-items:flex-start;border-radius:22px;padding:14px 16px;background:rgba(217,178,111,.1);border:1px solid rgba(217,178,111,.25);font-size:13.5px;color:#eadcbf;margin-bottom:14px}
+.alert b{color:var(--gold2)}
+
+/* nav */
+nav.dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:99px;background:rgba(20,22,24,.7);backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);z-index:9;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+nav.dock a{color:var(--mute);text-decoration:none;font-size:12px;padding:10px 14px;border-radius:99px;transition:.2s}
+nav.dock a:hover,nav.dock a.on{background:var(--ink);color:#111}
+footer{text-align:center;color:var(--faint);font-size:12px;margin-top:50px}
+footer .ar{font:400 22px var(--ar);color:var(--gold);display:block;margin-bottom:6px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.sky i,.chip .live{animation:none}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="sky"><i></i><i></i><i></i></div><div class="stars"></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Labbayk<b>لبيك</b></div>
+    <div class="pill" id="clock">—</div>
+  </header>
+
+  <div class="week" id="week"></div>
+
+  <div class="hero reveal">
+    <svg class="arch" viewBox="0 0 200 240" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d79c"/><stop offset="1" stop-color="#d9b26f" stop-opacity=".1"/></linearGradient></defs>
+      <path d="M20 240V110C20 55 60 20 100 4c40 16 80 51 80 106v130" fill="none" stroke="url(#g)" stroke-width="1.2"/>
+      <path d="M40 240V118C40 75 70 46 100 32c30 14 60 43 60 86v122" fill="none" stroke="url(#g)" stroke-width=".8" opacity=".6"/>
+      <rect x="74" y="140" width="52" height="58" fill="#0b0b0b" stroke="#d9b26f" stroke-width=".8"/>
+      <rect x="74" y="152" width="52" height="7" fill="#d9b26f" opacity=".85"/>
+      <circle cx="100" cy="70" r="5" fill="#f3d79c"/>
+    </svg>
+    <span class="chip"><span class="live"></span><span id="phase">Preparing</span></span>
+    <p class="hello" id="hello">Assalamu alaikum</p>
+    <h1 id="headline">Your Umrah is <em>almost here</em></h1>
+    <div class="count" id="count">
+      <div><b>00</b><span>days</span></div><div><b>00</b><span>hrs</span></div><div><b>00</b><span>min</span></div><div><b>00</b><span>sec</span></div>
+    </div>
+    <p class="next" id="nextlbl"></p>
+  </div>
+
+  <section id="flights" class="reveal">
+    <p class="eyebrow">From your inbox</p>
+    <h2>Your <em>flights</em></h2>
+    <div id="passes"></div>
+  </section>
+
+  <section id="rites" class="reveal">
+    <p class="eyebrow">The Umrah · step by step</p>
+    <h2>Rites, <em>together</em></h2>
+    <div class="card">
+      <div class="prog"><div class="bar"><i id="ritebar"></i></div><span id="ritecount">0 / 6</span></div>
+      <div class="rites" id="ritelist"></div>
+    </div>
+  </section>
+
+  <section id="count7" class="reveal">
+    <p class="eyebrow">Tap once per round</p>
+    <h2>Seven <em>circuits</em></h2>
+    <div class="card counter">
+      <div class="seg"><button data-m="tawaf" class="on">Tawaf</button><button data-m="sai">Sa'i</button></div>
+      <div class="ringbox">
+        <svg viewBox="0 0 200 200" id="ring"></svg>
+        <button class="tap" id="tap" aria-label="Add one round"><b id="rn">0</b><small id="rl">of 7 rounds</small><span class="leg" id="leg">Begin at the Black Stone</span></button>
+      </div>
+      <div class="ctl"><button class="ghost" id="undo">Undo</button><button class="ghost" id="reset">Reset</button></div>
+      <p class="done-msg" id="donemsg"></p>
+    </div>
+  </section>
+
+  <section id="plan" class="reveal">
+    <p class="eyebrow">1 – 7 December 2026</p>
+    <h2>The <em>journey</em></h2>
+    <div class="days" id="dayTabs"></div>
+    <div id="dayView"></div>
+    <p class="sug">Flights are confirmed. Everything between them is a suggested plan.</p>
+  </section>
+
+  <section id="pack" class="reveal">
+    <p class="eyebrow">Before Abu Dhabi</p>
+    <h2>Pack <em>light</em></h2>
+    <div class="alert"><span>⚖︎</span><div><b>Cabin bags only: 7&nbsp;kg each.</b> Both of your Etihad tickets show 0&nbsp;kg checked baggage. Add a bag on etihad.com before the flight, or pack within the limit. Zamzam water needs checked baggage.</div></div>
+    <div class="card pack" id="packlist"></div>
+  </section>
+
+  <footer>
+    <span class="ar">تقبل الله منا ومنكم</span>
+    May Allah accept it from you both.<br>Made for Mustaq &amp; Ghuncha.
+  </footer>
+</div>
+
+<nav class="dock" id="dock">
+  <a href="#flights">Flights</a><a href="#rites">Rites</a><a href="#count7">Count</a><a href="#plan">Plan</a><a href="#pack">Pack</a>
+</nav>
+
+<script>
+// ---------- data (confirmed from Gmail: Happyfares refs HBCD2MHG / HBCD2PJR) ----------
+const FLIGHTS = [
+  {id:'out', no:'EY 601', from:['AUH','Abu Dhabi'], to:['JED','Jeddah'], dep:'2026-12-01T23:35:00+04:00', arr:'2026-12-02T01:50:00+03:00', dur:'3h 15m', who:'Mustaq · Ghuncha', status:'Confirmed'},
+  {id:'ret', no:'EY 632', from:['MED','Madinah'], to:['AUH','Abu Dhabi'], dep:'2026-12-07T13:30:00+03:00', arr:'2026-12-07T16:55:00+04:00', dur:'2h 25m', who:'Check name', status:'Confirmed',
+   note:'The return ticket in Gmail is booked under a different passenger. Check that you both have a seat on this flight.'}
+];
+// Milestones drive the hero headline + countdown.
+const MILESTONES = [
+  {t:'2026-12-01T20:35:00+04:00', phase:'Preparing in Abu Dhabi', h:'Tomorrow night, <em>Labbayk</em>', lbl:'until check-in opens for EY 601 at Abu Dhabi'},
+  {t:'2026-12-01T23:35:00+04:00', phase:'At the airport', h:'Ihram on. <em>Bismillah.</em>', lbl:'until EY 601 takes off for Jeddah'},
+  {t:'2026-12-02T01:50:00+03:00', phase:'In the air', h:'Crossing the <em>Miqat</em>', lbl:'until you land in Jeddah'},
+  {t:'2026-12-02T04:00:00+03:00', phase:'On the road to Makkah', h:'The Ka‘bah is <em>waiting</em>', lbl:'until you arrive at Masjid al-Haram (approx.)'},
+  {t:'2026-12-05T15:00:00+03:00', phase:'In Makkah', h:'You are a <em>guest of Allah</em>', lbl:'until the Haramain train to Madinah (suggested)'},
+  {t:'2026-12-07T13:30:00+03:00', phase:'In Madinah', h:'Peace in the <em>city of light</em>', lbl:'until EY 632 departs Madinah'},
+  {t:'2026-12-07T16:55:00+04:00', phase:'Flying home', h:'Carrying it <em>home</em>', lbl:'until you land in Abu Dhabi'},
+];
+const DAYS = [
+  {d:'2026-12-01', short:'Mon 1', city:'auh', cityName:'Abu Dhabi', ar:'أبو ظبي', title:'Intention', sub:'Prepare, put on Ihram, fly', ev:[
+    ['Evening','Ghusl, trim nails, perfume (before Ihram only)','Mustaq: two white unstitched sheets. Ghuncha: modest everyday clothes, face and hands uncovered.'],
+    ['20:35','Check-in opens · AUH','Bring both e-tickets and passports. Cabin bags only.', true],
+    ['23:35','EY 601 departs → Jeddah','Pray 2 rak‘ah before boarding if it is not a disliked time.', true],
+  ]},
+  {d:'2026-12-02', short:'Tue 2', city:'mk', cityName:'Makkah', ar:'مكة المكرمة', title:'Umrah night', sub:'Land, travel, perform Umrah', ev:[
+    ['~01:00','Miqat announced on board','Make the niyyah: “Labbayk Allāhumma ‘umratan”, then keep reciting the Talbiyah.', true],
+    ['01:50','Land at Jeddah (JED)','Immigration, then about 1h 15m by road to Makkah.'],
+    ['~04:00','Enter Masjid al-Haram','Enter with the right foot. Stop the Talbiyah when Tawaf begins.', true],
+    ['Fajr','Tawaf → 2 rak‘ah → Zamzam → Sa‘i','Use the counter in this app for both.'],
+    ['After','Halq / Taqsir: Umrah complete','Then rest. You have earned it.', true],
+  ]},
+  {d:'2026-12-03', short:'Wed 3', city:'mk', cityName:'Makkah', ar:'مكة المكرمة', title:'Stillness', sub:'Prayer, Qur’an, nafl Tawaf', ev:[
+    ['Fajr','Pray in the Haram','Stay for the sunrise dhikr if you can.'],
+    ['Day','Rest in the hotel','Drink plenty of water and keep your strength.'],
+    ['Night','Nafl Tawaf together','Late night is usually calmer.'],
+  ]},
+  {d:'2026-12-04', short:'Thu 4', city:'mk', cityName:'Makkah', ar:'مكة المكرمة', title:'Ziyarat', sub:'Sites of the Seerah', ev:[
+    ['Morning','Jabal al-Nour (Hira) · Jabal Thawr','Viewed from below is fine. The climb is steep.'],
+    ['Midday','Arafat · Muzdalifah · Mina','Make du‘a at Jabal al-Rahmah.'],
+    ['Night','Make a list of du‘as for family','Pray for each person by name.'],
+  ]},
+  {d:'2026-12-05', short:'Fri 5', city:'mk', cityName:'Makkah → Madinah', ar:'مكة ← المدينة', title:'Jumu‘ah & farewell', sub:'Friday in the Haram, then Madinah', ev:[
+    ['12:15','Jumu‘ah at Masjid al-Haram','Arrive by 10:30. It fills up early.', true],
+    ['After','Tawaf al-Wada‘ (farewell)','Your last look at the Ka‘bah on this trip.'],
+    ['~15:00','Haramain train → Madinah','About 2h 15m. Book on sar.com.sa in advance.', true],
+    ['Evening','First prayer at Masjid an-Nabawi','Send salawat when you see the green dome.'],
+  ]},
+  {d:'2026-12-06', short:'Sat 6', city:'md', cityName:'Madinah', ar:'المدينة المنورة', title:'Madinah', sub:'Rawdah · Salam · Quba', ev:[
+    ['Fajr','Pray at Masjid an-Nabawi',''],
+    ['Morning','Masjid Quba: a Saturday sunnah','Make wudu at the hotel. Two rak‘ah there carries the reward of an Umrah.', true],
+    ['Slot','Rawdah visit (book on Nusuk)','Men and women have separate time slots. Book each slot separately.', true],
+    ['After','Salam to the Prophet ﷺ, Abu Bakr and Umar','Speak softly and keep moving with the line.'],
+    ['Asr','Uhud and Al-Baqi‘','Pray for the martyrs of Uhud.'],
+  ]},
+  {d:'2026-12-07', short:'Sun 7', city:'md', cityName:'Madinah → Abu Dhabi', ar:'المدينة ← أبو ظبي', title:'Return', sub:'Fajr, farewell, fly home', ev:[
+    ['Fajr','Last prayer at Masjid an-Nabawi',''],
+    ['10:30','Leave for MED airport','About 25 minutes away. Check-in closes 60 minutes before departure.', true],
+    ['13:30','EY 632 departs → Abu Dhabi','', true],
+    ['16:55','Land at Abu Dhabi','Alhamdulillah.', true],
+  ]},
+];
+const RITES = [
+  {k:'ihram', t:'Ihram', s:'At Abu Dhabi, before the Miqat', b:`<ul><li>Ghusl, then perfume on the body (not on the Ihram clothes).</li><li><span class="you">Mustaq</span>Two white unstitched sheets and sandals that leave the ankles bare.</li><li><span class="you">Ghuncha</span>Any modest clothing. No niqab or gloves.</li><li>Once in Ihram: no perfume, no cutting hair or nails, no arguing.</li></ul>`},
+  {k:'niyyah', t:'Niyyah & Talbiyah', s:'When the crew announces the Miqat', d:['talbiyah','niyyah'], b:`<p>Make the intention in your heart and say it aloud. Then keep repeating the Talbiyah until you see the Ka‘bah. Mustaq says it aloud; Ghuncha says it softly.</p>`},
+  {k:'tawaf', t:'Tawaf', s:'Seven circuits, Ka‘bah on your left', d:['bismillah','yemeni'], b:`<ul><li>Start at the Black Stone line (green light). Raise your right hand toward it and say the takbir.</li><li><span class="you">Mustaq</span>Idtiba‘: right shoulder uncovered. Ramal (brisk walk) in the first three rounds if there is room.</li><li>Use the counter below. If unsure of a round, go with the lower number.</li></ul>`},
+  {k:'salah', t:'Two rak‘ah & Zamzam', s:'Behind Maqam Ibrahim, if possible', b:`<p>Pray two rak‘ah: al-Kafirun in the first, al-Ikhlas in the second. Anywhere in the mosque is fine if it is crowded. Then drink Zamzam and make du‘a.</p>`},
+  {k:'sai', t:'Sa‘i', s:'Safa → Marwah · seven lengths', d:['safa'], b:`<ul><li>Start at Safa facing the Ka‘bah. Ending at Marwah is length seven.</li><li><span class="you">Mustaq</span>Jog lightly between the green lights.</li><li>Wudu is recommended but not required.</li></ul>`},
+  {k:'halq', t:'Halq / Taqsir', s:'Exit Ihram: Umrah complete', b:`<ul><li><span class="you">Mustaq</span>Shaving the whole head (halq) is best. Trimming all over (taqsir) is also valid.</li><li><span class="you">Ghuncha</span>Gather your hair and cut a fingertip's length from the ends.</li></ul><p>Umrah mubarak. 🤍</p>`},
+];
+const DUAS = {
+  niyyah:{w:'Intention at the Miqat', ar:'لَبَّيْكَ اللَّهُمَّ عُمْرَةً', tr:'Labbayk Allāhumma ‘umratan', en:'Here I am, O Allah, for Umrah.'},
+  talbiyah:{w:'Talbiyah', ar:'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ', tr:'Labbayk Allāhumma labbayk, labbayka lā sharīka laka labbayk, inna l-ḥamda wa n-ni‘mata laka wa l-mulk, lā sharīka lak', en:'Here I am, O Allah, here I am. You have no partner. All praise, blessing and dominion are Yours. You have no partner.'},
+  bismillah:{w:'At the Black Stone, each round', ar:'بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ', tr:'Bismillāhi wallāhu akbar', en:'In the name of Allah; Allah is the Greatest.'},
+  yemeni:{w:'Between the Yemeni Corner & Black Stone', ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', tr:'Rabbanā ātinā fi d-dunyā ḥasanatan wa fi l-ākhirati ḥasanatan wa qinā ‘adhāba n-nār', en:'Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.'},
+  safa:{w:'Approaching Safa (first time)', ar:'إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ · أَبْدَأُ بِمَا بَدَأَ اللَّهُ بِهِ', tr:'Inna ṣ-Ṣafā wa l-Marwata min sha‘ā’iri llāh · Abda’u bimā bada’a llāhu bih', en:'Safa and Marwah are among the symbols of Allah. I begin with what Allah began with.'},
+};
+const PACK = ['Passports (both) + Saudi e-visa','Etihad e-tickets EY 601 & EY 632','Ihram set ×2 + belt with pouch (Mustaq)','Modest abayas, comfortable socks (Ghuncha)','Unscented soap, shampoo, deodorant','Comfortable sandals, small shoe bag','Nusuk app logged in (Rawdah booking)','Haramain train tickets (Makkah → Madinah)','Power bank + Saudi SIM / eSIM','Small prayer mat, pocket Qur’an, du‘a list for family','Water bottle, electrolytes, basic meds'];
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem('umrah.'+k))??d}catch{return d}}, set(k,v){try{localStorage.setItem('umrah.'+k,JSON.stringify(v))}catch{}}};
+const fmtTime = (iso, tz) => new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tz});
+const fmtDate = (iso, tz) => new Date(iso).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:tz});
+const tzOf = code => code==='AUH' ? 'Asia/Dubai' : 'Asia/Riyadh';
+const ksaDay = d => d.toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
+const dua = k => { const x = DUAS[k]; return `<div class="dua"><p class="when">${x.w}</p><p class="ar">${x.ar}</p><p class="tr">${x.tr}</p><p class="en">${x.en}</p></div>`; };
+const nowD = () => { const q = new URLSearchParams(location.search).get('now'); return q ? new Date(q) : new Date(); }; // ?now=ISO for previewing any day
+
+// ---------- hero ----------
+function hero(){
+  const now = nowD(), h = +now.toLocaleString('en-GB',{hour:'numeric',hour12:false,timeZone:'Asia/Dubai'});
+  $('#hello').textContent = `${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}, Mustaq & Ghuncha · Assalamu alaikum`;
+  $('#clock').textContent = 'Makkah ' + now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Riyadh'});
+  const m = MILESTONES.find(x => new Date(x.t) > now);
+  if(!m){ $('#phase').textContent='Home'; $('#headline').innerHTML='Umrah <em>mubarak</em>'; $('#nextlbl').textContent='May Allah accept it and invite you back.'; $('#count').style.display='none'; return; }
+  $('#phase').textContent = m.phase; $('#headline').innerHTML = m.h; $('#nextlbl').textContent = m.lbl;
+  let s = Math.max(0, Math.floor((new Date(m.t) - now)/1000));
+  const v = [Math.floor(s/86400), Math.floor(s%86400/3600), Math.floor(s%3600/60), s%60];
+  [...$('#count').children].forEach((c,i)=> c.firstChild.textContent = String(v[i]).padStart(2,'0'));
+}
+
+// ---------- week strip + day plan ----------
+let curDay;
+function week(){
+  const today = ksaDay(nowD());
+  $('#week').innerHTML = DAYS.map(d=>{
+    const dt = new Date(d.d+'T12:00:00+03:00');
+    const cls = [d.city, d.d===today?'today':'', d.d<today?'past':''].join(' ');
+    return `<button class="${cls}" data-d="${d.d}">${dt.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,1)}<b>${dt.getDate()}</b><span class="dot"></span></button>`;
+  }).join('');
+  $('#dayTabs').innerHTML = DAYS.map(d=>`<button data-d="${d.d}">${d.short} · ${d.title}</button>`).join('');
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ showDay(b.dataset.d); if(b.closest('#week')) $('#plan').scrollIntoView(); });
+  curDay = DAYS.find(d=>d.d===today) ? today : (today < DAYS[0].d ? DAYS[0].d : DAYS.at(-1).d);
+  showDay(curDay);
+}
+function showDay(id){
+  const d = DAYS.find(x=>x.d===id);
+  document.querySelectorAll('#dayTabs button').forEach(b=>b.classList.toggle('on', b.dataset.d===id));
+  $('#dayView').innerHTML = `<div class="place ${d.city}"><span class="cityar">${d.ar}</span><p class="city">${d.cityName}</p><h3>${d.title}</h3><p class="sub">${d.sub}</p>${d.ev.map(e=>`<div class="ev ${e[3]?'key':''}"><time>${e[0]}</time><span class="ln"></span><div><b>${e[1]}</b>${e[2]?`<p>${e[2]}</p>`:''}</div></div>`).join('')}</div>`;
+}
+
+// ---------- boarding passes ----------
+function passes(){
+  const pnr = store.get('pnr',{});
+  $('#passes').innerHTML = FLIGHTS.map(f=>`
+  <div class="pass">
+    <div class="head"><b>ETIHAD · ${f.no}</b><span class="tag ${f.note?'warn':''}">${f.status}</span></div>
+    <div class="route">
+      <div><div class="c">${f.from[0]}</div><div class="n">${f.from[1]}</div><div class="t">${fmtTime(f.dep,tzOf(f.from[0]))}</div><div class="n">${fmtDate(f.dep,tzOf(f.from[0]))}</div></div>
+      <div class="plane"><svg viewBox="0 0 90 20"><path d="M2 10h86" stroke="currentColor" stroke-dasharray="2 4"/><path d="M45 4l8 6-8 6v-4h-6v-4h6z" fill="currentColor"/></svg>${f.dur}</div>
+      <div class="r"><div class="c">${f.to[0]}</div><div class="n">${f.to[1]}</div><div class="t">${fmtTime(f.arr,tzOf(f.to[0]))}</div><div class="n">${fmtDate(f.arr,tzOf(f.to[0]))}</div></div>
+    </div>
+    <div class="perf"></div>
+    <div class="meta"><div>Passengers<b>${f.who}</b></div><div>Baggage<b>7 kg cabin</b></div><div>PNR<input class="pnr" data-f="${f.id}" maxlength="6" placeholder="tap to add" value="${pnr[f.id]||''}"></div></div>
+    ${f.note?`<p class="note">⚠︎ ${f.note}</p>`:''}
+  </div>`).join('');
+  // PNR stays on this device only — the repo is public.
+  document.querySelectorAll('.pnr').forEach(i=>i.oninput=()=>{ const p=store.get('pnr',{}); p[i.dataset.f]=i.value.toUpperCase(); store.set('pnr',p); });
+}
+
+// ---------- rites ----------
+function rites(){
+  const done = store.get('rites',[]);
+  $('#ritelist').innerHTML = RITES.map((r,i)=>`
+  <details class="rite ${done.includes(r.k)?'ok':''}" data-k="${r.k}">
+    <summary><span class="num">${i+1}</span><div><h3>${r.t}</h3><p class="s">${r.s}</p></div><span class="chev">›</span></summary>
+    <div class="body">${r.b}${(r.d||[]).map(dua).join('')}<button class="mark">${done.includes(r.k)?'Done ✓':'Mark as done'}</button></div>
+  </details>`).join('');
+  $('#ritebar').style.width = (done.length/RITES.length*100)+'%';
+  $('#ritecount').textContent = `${done.length} / ${RITES.length}`;
+  document.querySelectorAll('.rite .mark').forEach(b=>b.onclick=()=>{
+    const k=b.closest('.rite').dataset.k, d=store.get('rites',[]);
+    store.set('rites', d.includes(k)? d.filter(x=>x!==k) : [...d,k]);
+    const open=[...document.querySelectorAll('.rite[open]')].map(x=>x.dataset.k);
+    rites(); open.forEach(k=>document.querySelector(`.rite[data-k="${k}"]`).open=true);
+  });
+}
+
+// ---------- 7-round counter ----------
+let mode = store.get('mode','tawaf');
+const C = 2*Math.PI*84, GAP = 24; // gap must exceed round-cap overlap (stroke-width)
+function ring(){
+  const n = store.get('n_'+mode,0);
+  const segLen = C/7 - GAP;
+  $('#ring').innerHTML = `<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d79c"/><stop offset="1" stop-color="#c78a3a"/></linearGradient></defs>` +
+    Array.from({length:7},(_,i)=>`<circle cx="100" cy="100" r="84" stroke="${i<n?'url(#rg)':'rgba(255,255,255,.08)'}" stroke-dasharray="${segLen} ${C-segLen}" stroke-dashoffset="${-i*C/7 - GAP/2}"/>`).join('');
+  $('#rn').textContent = n;
+  $('#rl').textContent = mode==='tawaf' ? 'of 7 circuits' : 'of 7 lengths';
+  $('#leg').textContent = n>=7 ? 'Complete · Alhamdulillah'
+    : mode==='tawaf' ? (n===0?'Begin at the Black Stone': n<3?'Ramal: brisk walk for men':'Walk normally')
+    : (n%2===0 ? 'Safa → Marwah' : 'Marwah → Safa');
+  $('#donemsg').textContent = n>=7 ? (mode==='tawaf' ? 'Now pray two rak‘ah, then drink Zamzam.' : 'Sa‘i complete. Next: halq or taqsir.') : '';
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on', b.dataset.m===mode));
+}
+$('#tap').onclick = ()=>{ const n=store.get('n_'+mode,0); if(n<7){ store.set('n_'+mode,n+1); navigator.vibrate?.(n===6?[60,60,120]:30); ring(); } };
+$('#undo').onclick = ()=>{ store.set('n_'+mode, Math.max(0,store.get('n_'+mode,0)-1)); ring(); };
+$('#reset').onclick = ()=>{ if(confirm('Reset the counter?')){ store.set('n_'+mode,0); ring(); } };
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ mode=b.dataset.m; store.set('mode',mode); ring(); });
+
+// ---------- packing ----------
+function pack(){
+  const got = store.get('pack',[]);
+  $('#packlist').innerHTML = PACK.map((p,i)=>`<label><input type="checkbox" data-i="${i}" ${got.includes(i)?'checked':''}><span>${p}</span></label>`).join('');
+  document.querySelectorAll('#packlist input').forEach(c=>c.onchange=()=>{ const g=store.get('pack',[]).filter(x=>x!==+c.dataset.i); if(c.checked) g.push(+c.dataset.i); store.set('pack',g); });
+}
+
+// ---------- reveal + dock ----------
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); }),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const io2 = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) document.querySelectorAll('#dock a').forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id)); }),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section').forEach(s=>io2.observe(s));
+
+// self-check: flight times render in local airport time as on the tickets
+console.assert(fmtTime(FLIGHTS[0].dep,'Asia/Dubai')==='23:35' && fmtTime(FLIGHTS[0].arr,'Asia/Riyadh')==='01:50' && fmtTime(FLIGHTS[1].arr,'Asia/Dubai')==='16:55', 'flight time mismatch');
+
+hero(); setInterval(hero,1000); week(); passes(); rites(); ring(); pack();
+</script>
+</body>
+</html>
