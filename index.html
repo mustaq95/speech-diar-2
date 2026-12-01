@@ -279,47 +279,46 @@ const MILESTONES = [
   {t:'2026-12-01T23:35:00+04:00', phase:'At the airport', h:'Ihram on. <em>Bismillah.</em>', lbl:'until EY 601 takes off for Jeddah'},
   {t:'2026-12-02T01:50:00+03:00', phase:'In the air', h:'Crossing the <em>Miqat</em>', lbl:'until you land in Jeddah'},
   {t:'2026-12-02T04:00:00+03:00', phase:'On the road to Makkah', h:'The Ka‘bah is <em>waiting</em>', lbl:'until you arrive at Masjid al-Haram (approx.)'},
-  {t:'2026-12-05T15:00:00+03:00', phase:'In Makkah', h:'You are a <em>guest of Allah</em>', lbl:'until the Haramain train to Madinah (suggested)'},
+  {t:'2026-12-05T08:00:00+03:00', phase:'In Makkah', h:'You are a <em>guest of Allah</em>', lbl:'until the Haramain train to Madinah (suggested)'},
   {t:'2026-12-07T13:30:00+03:00', phase:'In Madinah', h:'Peace in the <em>city of light</em>', lbl:'until EY 632 departs Madinah'},
   {t:'2026-12-07T16:55:00+04:00', phase:'Flying home', h:'Carrying it <em>home</em>', lbl:'until you land in Abu Dhabi'},
 ];
 const DAYS = [
-  {d:'2026-12-01', short:'Mon 1', city:'auh', cityName:'Abu Dhabi', ar:'أبو ظبي', title:'Intention', sub:'Prepare, put on Ihram, fly', ev:[
+  {d:'2026-12-01', short:'Tue 1', city:'auh', cityName:'Abu Dhabi', ar:'أبو ظبي', title:'Intention', sub:'Prepare, put on Ihram, fly', ev:[
     ['Evening','Ghusl, trim nails, perfume (before Ihram only)','Mustaq: two white unstitched sheets. Ghuncha: modest everyday clothes, face and hands uncovered.'],
     ['20:35','Check-in opens · AUH','Bring both e-tickets and passports. Cabin bags only.', true],
     ['23:35','EY 601 departs → Jeddah','Pray 2 rak‘ah before boarding if it is not a disliked time.', true],
   ]},
-  {d:'2026-12-02', short:'Tue 2', city:'mk', cityName:'Makkah', ar:'مكة المكرمة', title:'Umrah night', sub:'Land, travel, perform Umrah', ev:[
+  {d:'2026-12-02', short:'Wed 2', city:'mk', cityName:'Makkah', ar:'مكة المكرمة', title:'Umrah night', sub:'Land, travel, perform Umrah', ev:[
     ['~01:00','Miqat announced on board','Make the niyyah: “Labbayk Allāhumma ‘umratan”, then keep reciting the Talbiyah.', true],
     ['01:50','Land at Jeddah (JED)','Immigration, then about 1h 15m by road to Makkah.'],
     ['~04:00','Enter Masjid al-Haram','Enter with the right foot. Stop the Talbiyah when Tawaf begins.', true],
     ['Fajr','Tawaf → 2 rak‘ah → Zamzam → Sa‘i','Use the counter in this app for both.'],
     ['After','Halq / Taqsir: Umrah complete','Then rest. You have earned it.', true],
   ]},
-  {d:'2026-12-03', short:'Wed 3', city:'mk', cityName:'Makkah', ar:'مكة المكرمة', title:'Stillness', sub:'Prayer, Qur’an, nafl Tawaf', ev:[
-    ['Fajr','Pray in the Haram','Stay for the sunrise dhikr if you can.'],
-    ['Day','Rest in the hotel','Drink plenty of water and keep your strength.'],
-    ['Night','Nafl Tawaf together','Late night is usually calmer.'],
-  ]},
-  {d:'2026-12-04', short:'Thu 4', city:'mk', cityName:'Makkah', ar:'مكة المكرمة', title:'Ziyarat', sub:'Sites of the Seerah', ev:[
+  {d:'2026-12-03', short:'Thu 3', city:'mk', cityName:'Makkah', ar:'مكة المكرمة', title:'Ziyarat', sub:'Sites of the Seerah', ev:[
     ['Morning','Jabal al-Nour (Hira) · Jabal Thawr','Viewed from below is fine. The climb is steep.'],
     ['Midday','Arafat · Muzdalifah · Mina','Make du‘a at Jabal al-Rahmah.'],
+    ['Night','Nafl Tawaf','Late night is usually calmer.'],
+  ]},
+  {d:'2026-12-04', short:'Fri 4', city:'mk', cityName:'Makkah', ar:'مكة المكرمة', title:'Jumu‘ah', sub:'Friday in Masjid al-Haram', ev:[
+    ['Fajr','Pray in the Haram','Stay for the sunrise dhikr if you can.'],
+    ['12:15','Jumu‘ah at Masjid al-Haram','Arrive by 10:30. It fills up early.', true],
     ['Night','Make a list of du‘as for family','Pray for each person by name.'],
   ]},
-  {d:'2026-12-05', short:'Fri 5', city:'mk', cityName:'Makkah → Madinah', ar:'مكة ← المدينة', title:'Jumu‘ah & farewell', sub:'Friday in the Haram, then Madinah', ev:[
-    ['12:15','Jumu‘ah at Masjid al-Haram','Arrive by 10:30. It fills up early.', true],
-    ['After','Tawaf al-Wada‘ (farewell)','Your last look at the Ka‘bah on this trip.'],
-    ['~15:00','Haramain train → Madinah','About 2h 15m. Book on sar.com.sa in advance.', true],
-    ['Evening','First prayer at Masjid an-Nabawi','Send salawat when you see the green dome.'],
+  {d:'2026-12-05', short:'Sat 5', city:'mk', cityName:'Makkah → Madinah', ar:'مكة ← المدينة', title:'Farewell & Madinah', sub:'Tawaf al-Wada‘, then Madinah', ev:[
+    ['After Fajr','Tawaf al-Wada‘ (farewell)','Your last look at the Ka‘bah on this trip.', true],
+    ['~08:00','Haramain train → Madinah','About 2h 15m. Book on sar.com.sa in advance.', true],
+    ['Asr','Masjid Quba: a Saturday sunnah','Make wudu at the hotel. Two rak‘ah there carries the reward of an Umrah.', true],
+    ['Maghrib','First prayer at Masjid an-Nabawi','Send salawat when you see the green dome.'],
   ]},
-  {d:'2026-12-06', short:'Sat 6', city:'md', cityName:'Madinah', ar:'المدينة المنورة', title:'Madinah', sub:'Rawdah · Salam · Quba', ev:[
+  {d:'2026-12-06', short:'Sun 6', city:'md', cityName:'Madinah', ar:'المدينة المنورة', title:'Madinah', sub:'Rawdah · Salam · Uhud', ev:[
     ['Fajr','Pray at Masjid an-Nabawi',''],
-    ['Morning','Masjid Quba: a Saturday sunnah','Make wudu at the hotel. Two rak‘ah there carries the reward of an Umrah.', true],
     ['Slot','Rawdah visit (book on Nusuk)','Men and women have separate time slots. Book each slot separately.', true],
     ['After','Salam to the Prophet ﷺ, Abu Bakr and Umar','Speak softly and keep moving with the line.'],
     ['Asr','Uhud and Al-Baqi‘','Pray for the martyrs of Uhud.'],
   ]},
-  {d:'2026-12-07', short:'Sun 7', city:'md', cityName:'Madinah → Abu Dhabi', ar:'المدينة ← أبو ظبي', title:'Return', sub:'Fajr, farewell, fly home', ev:[
+  {d:'2026-12-07', short:'Mon 7', city:'md', cityName:'Madinah → Abu Dhabi', ar:'المدينة ← أبو ظبي', title:'Return', sub:'Fajr, farewell, fly home', ev:[
     ['Fajr','Last prayer at Masjid an-Nabawi',''],
     ['10:30','Leave for MED airport','About 25 minutes away. Check-in closes 60 minutes before departure.', true],
     ['13:30','EY 632 departs → Abu Dhabi','', true],
