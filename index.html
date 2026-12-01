@@ -275,7 +275,7 @@ const FLIGHTS = [
 ];
 // Milestones drive the hero headline + countdown.
 const MILESTONES = [
-  {t:'2026-12-01T20:35:00+04:00', phase:'Preparing in Abu Dhabi', h:'Tomorrow night, <em>Labbayk</em>', lbl:'until check-in opens for EY 601 at Abu Dhabi'},
+  {t:'2026-12-01T20:35:00+04:00', phase:'Preparing in Abu Dhabi', h:'{when}, <em>Labbayk</em>', lbl:'until check-in opens for EY 601 at Abu Dhabi'},
   {t:'2026-12-01T23:35:00+04:00', phase:'At the airport', h:'Ihram on. <em>Bismillah.</em>', lbl:'until EY 601 takes off for Jeddah'},
   {t:'2026-12-02T01:50:00+03:00', phase:'In the air', h:'Crossing the <em>Miqat</em>', lbl:'until you land in Jeddah'},
   {t:'2026-12-02T04:00:00+03:00', phase:'On the road to Makkah', h:'The Ka‘bah is <em>waiting</em>', lbl:'until you arrive at Masjid al-Haram (approx.)'},
@@ -373,7 +373,8 @@ function hero(){
   $('#clock').textContent = 'Makkah ' + now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Riyadh'});
   const m = MILESTONES.find(x => new Date(x.t) > now);
   if(!m){ $('#phase').textContent='Home'; $('#headline').innerHTML='Umrah <em>mubarak</em>'; $('#nextlbl').textContent='May Allah accept it and invite you back.'; $('#count').style.display='none'; return; }
-  $('#phase').textContent = m.phase; $('#headline').innerHTML = m.h; $('#nextlbl').textContent = m.lbl;
+  $('#phase').textContent = m.phase; const dd = (new Date(new Date(m.t).toLocaleDateString('en-CA',{timeZone:'Asia/Dubai'})) - new Date(now.toLocaleDateString('en-CA',{timeZone:'Asia/Dubai'})))/864e5;
+  $('#headline').innerHTML = m.h.replace('{when}', dd<=0 ? 'Tonight' : dd===1 ? 'Tomorrow night' : 'In '+dd+' days'); $('#nextlbl').textContent = m.lbl;
   let s = Math.max(0, Math.floor((new Date(m.t) - now)/1000));
   const v = [Math.floor(s/86400), Math.floor(s%86400/3600), Math.floor(s%3600/60), s%60];
   [...$('#count').children].forEach((c,i)=> c.firstChild.textContent = String(v[i]).padStart(2,'0'));
