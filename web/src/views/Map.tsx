@@ -115,8 +115,7 @@ export default function MapView() {
     if (!navigator.geolocation) return setGeo('unavailable')
     setFollow(true)
     if (watch.current != null) return
-    startCompass()
-    setGeo('wait')
+    setGeo('wait') // location only: the compass is a second tap, so iPhone never shows two permission prompts at once
     watch.current = navigator.geolocation.watchPosition(
       p => { setPos({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }); setGeo('on') },
       e => {
@@ -155,7 +154,7 @@ export default function MapView() {
   const mapRef = useRef<HTMLDivElement>(null), svgRef = useRef<SVGSVGElement>(null), gRef = useRef<SVGGElement>(null), dynRef = useRef<SVGGElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null), twoRef = useRef<HTMLElement>(null), inputRef = useRef<HTMLInputElement>(null)
   const vw = useRef({ k: 1, x: 0, y: 0, w: 0, h: 0, kMin: 0.05 }), lastK = useRef(0)
-  const [H, setH] = useState(0), [under, setUnder] = useState(0)
+  const [H, setH] = useState(0), [under, setUnder] = useState(0), [hidden, setHidden] = useState(0)
   const sizes = useMemo(() => sheetSizes(H), [H])
   const [tick, setTick] = useState(0), settleT = useRef<number>()
   const settle = () => { clearTimeout(settleT.current); settleT.current = window.setTimeout(() => setTick(t => t + 1), 120) }
@@ -210,16 +209,23 @@ export default function MapView() {
   // Size: the map fills the view's content box; the sheet carries on under the tab bar (the view's bottom padding).
   useLayoutEffect(() => {
     const el = mapRef.current!
-    const ro = new ResizeObserver(() => {
+    const view = el.closest('.view')
+    const measure = () => {
       const c = vw.current
       c.w = el.clientWidth; c.h = el.clientHeight
-      const view = el.closest('.view')
-      setUnder(view ? parseFloat(getComputedStyle(view).paddingBottom) || 0 : 0)
+      const pad = view ? parseFloat(getComputedStyle(view).paddingBottom) || 0 : 0
+      setUnder(pad)
+      // Hide only what the docked tab bar really covers: on iPhone home-screen apps it can sit lower than the padding says.
+      const t = document.querySelector('.tabs')?.getBoundingClientRect(), m = el.getBoundingClientRect() // the sheet ends `pad` below the map
+      setHidden(t && t.left <= m.left + 1 && t.top > m.top ? Math.max(0, m.bottom + pad - t.top) : pad)
       setH(c.h)
       apply()
-    })
+    }
+    const ro = new ResizeObserver(measure)
     ro.observe(el)
-    return () => ro.disconnect()
+    const tabs = document.querySelector('.tabs'); if (tabs) ro.observe(tabs) // its height settles once the fonts load
+    view?.addEventListener('animationend', measure) // the screen slides in, which shifts the map while it is first measured
+    return () => { ro.disconnect(); view?.removeEventListener('animationend', measure) }
   }, [])
   const homed = useRef<MapData | null>(null)
   useLayoutEffect(() => { // a new city opens on its main mosque
@@ -376,6 +382,7 @@ export default function MapView() {
   }
   const flyTo = (p: LonLat) => { if (proj) { setFollow(false); go(viewAt(proj.fwd(p), Math.max(vw.current.k, 1.5))) } }
   const locate = () => {
+    if (follow && pos) startCompass() // second tap, like Apple Maps: show which way you're facing
     if (pos && proj && map && distance(ll(pos), map.center) <= FAR) { setFollow(true); go(viewAt(proj.fwd(ll(pos)), Math.max(vw.current.k, 1.2))) }
     else startGeo()
   }
@@ -542,11 +549,12 @@ export default function MapView() {
       <button className="sh-x" onClick={() => { setToastOff(true); setHowTo(false) }} aria-label="Dismiss"><Icon name="close" /></button>
       {howTo && geo === 'denied' && <ol>
         <li>Settings › Privacy &amp; Security › Location Services → On</li>
-        <li>Settings › Privacy &amp; Security › Location Services › Safari Websites → While Using the App</li>
+        <li>Settings › Privacy &amp; Security › Location Services › Safari Websites → While Using the App, with Precise Location on</li>
+        <li>Settings › Apps › Safari › Location → Ask or Allow</li>
         <li>Close this app and open it again</li>
       </ol>}
     </div>}
 
-    {H > 0 && <Sheet sizes={sizes} snap={snap} onSnap={setSnap} under={under} head={head} bodyRef={bodyRef}>{body}</Sheet>}
+    {H > 0 && <Sheet sizes={sizes} snap={snap} onSnap={setSnap} under={under} hidden={hidden} head={head} bodyRef={bodyRef}>{body}</Sheet>}
   </div>
 }

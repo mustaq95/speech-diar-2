@@ -23,6 +23,9 @@ const TOP = 66 // bottom of the search pill inside the map (Map.tsx)
     window.__cleared = 0
     const g = navigator.geolocation, clear = g.clearWatch.bind(g)
     g.clearWatch = id => { window.__cleared++; clear(id) }
+    window.__motionAsks = 0 // iPhone's motion prompt: only on the second tap, never alongside the location prompt
+    window.DeviceOrientationEvent = window.DeviceOrientationEvent || function () {}
+    window.DeviceOrientationEvent.requestPermission = () => { window.__motionAsks++; return Promise.resolve('granted') }
   })
   const page = await context.newPage()
   const errors = []; page.on('pageerror', e => errors.push(e.message))
@@ -94,6 +97,9 @@ const TOP = 66 // bottom of the search pill inside the map (Map.tsx)
   await page.click('button[aria-label="Locate me"]')
   await page.waitForSelector('.mapsvg .mydot'); await settle()
   if ((await page.getAttribute('button[aria-label="Locate me"]', 'aria-pressed')) !== 'true') fail('Locate me not shown as following')
+  if (await page.evaluate(() => window.__motionAsks) !== 0) fail('first Locate tap asked for motion access')
+  await page.click('button[aria-label="Locate me"]'); await settle(200)
+  if (await page.evaluate(() => window.__motionAsks) !== 1) fail('second Locate tap did not ask for the compass')
   if (!(await page.locator('.mapsvg .acc').count())) fail('no accuracy halo')
 
   // Find nearby › Toilets: count in the title, nearest first with walk times, only toilets on the map.
@@ -207,6 +213,16 @@ const TOP = 66 // bottom of the search pill inside the map (Map.tsx)
   if (shots) await p2.screenshot({ path: `${shots}/map-location-off.png` })
   await p2.click('.toast button[aria-label="Dismiss"]')
   if (await p2.isVisible('.toast')) fail('toast not dismissed')
+
+  // The panel's text runs down to the tab bar, also when the view's padding is taller than the bar (iPhone home screen).
+  const clipGap = () => p2.evaluate(() => {
+    const b = document.querySelector('.sh-body'), r = b.getBoundingClientRect()
+    return Math.round(r.bottom - parseFloat(/inset\(0px 0px ([\d.]+)px/.exec(b.style.clipPath)[1]) - document.querySelector('.tabs').getBoundingClientRect().top)
+  })
+  await p2.waitForTimeout(500)
+  if (Math.abs(await clipGap()) > 2) fail('panel clipped away from the tab bar: ' + await clipGap())
+  await p2.addStyleTag({ content: '.view{padding-bottom:200px!important}' }); await p2.waitForTimeout(600)
+  if (Math.abs(await clipGap()) > 2) fail('panel cut short above the tab bar (iPhone padding): ' + await clipGap())
 
   if (errors.length) fail('page errors: ' + errors.join(' / '))
   await browser.close(); console.log('PASS: Map (full bleed, sheet, Locate me, Find nearby, place card, meeting point, gate search, Madinah, labels, location off)')

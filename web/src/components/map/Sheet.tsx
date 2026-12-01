@@ -13,9 +13,10 @@ export const sheetSizes = (H: number): Sizes => {
   return { peek, half: Math.max(peek + 60, Math.round(H * 0.45)), full: Math.max(peek + 120, Math.round(H * 0.85)) }
 }
 
-export default function Sheet({ sizes, snap, onSnap, under, head, children, bodyRef }: {
+export default function Sheet({ sizes, snap, onSnap, under, hidden, head, children, bodyRef }: {
   sizes: Sizes; snap: Snap; onSnap: (s: Snap) => void
   under: number // px the sheet continues below the map, behind the tab bar
+  hidden: number // px at the sheet's bottom actually covered by the tab bar
   head: ReactNode; children: ReactNode; bodyRef?: RefObject<HTMLDivElement>
 }) {
   const el = useRef<HTMLDivElement>(null)
@@ -57,7 +58,7 @@ export default function Sheet({ sizes, snap, onSnap, under, head, children, body
       <button className="sh-handle" onClick={() => onSnap(NEXT[snap])} aria-label={`Resize panel (now ${snap === 'peek' ? 'small' : snap === 'half' ? 'half' : 'full'})`}><i /></button>
       {head}
     </div>
-    {/* Clipped at the map's bottom edge so nothing shows through the tab bar; the clip moves with the sheet (same transition). */}
-    <div ref={bodyRef} className="sh-body" style={{ paddingBottom: sizes.full - sizes[snap] + under + 20, clipPath: `inset(0 0 ${sizes.full - sizes[snap] + under}px 0)` }}>{children}</div>
+    {/* Clipped at the tab bar's top edge so nothing shows through it; the clip moves with the sheet (same transition). */}
+    <div ref={bodyRef} className="sh-body" style={{ paddingBottom: sizes.full - sizes[snap] + hidden + 20, clipPath: `inset(0 0 ${sizes.full - sizes[snap] + hidden}px 0)` }}>{children}</div>
   </div>
 }
