@@ -1,12 +1,15 @@
 """Trip app backend (Vercel Python serverless function, ASGI `app`)."""
+import hashlib
 import json
+import os
+import re
 import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 app = FastAPI()
@@ -82,3 +85,127 @@ def weather():
         return JSONResponse(data, headers={"Cache-Control": "no-store"})
     _cache.update(at=time.time(), data=data)
     return JSONResponse(data, headers={"Cache-Control": CACHE_HEADER})
+
+
+# --- Phone-to-phone sync (contract: SYNC.md) ---
+CODE_RE = re.compile(r"^[A-Za-z0-9-]{8,64}$")
+KEY_RE = re.compile(r"^(events\.\d{4}-\d{2}-\d{2}|pack|packed|rites)$")
+MAX_VALUE_BYTES = 20000
+NO_STORE = {"Cache-Control": "no-store"}
+
+
+class UpstashStore:
+    """Upstash Redis over REST: one hash per trip, field = key, value = {"value", "updated"} JSON."""
+
+    def __init__(self, url: str, token: str):
+        self.url, self.token = url, token
+
+    def _cmd(self, *args):
+        req = urllib.request.Request(self.url, data=json.dumps(args).encode(), method="POST", headers={
+            "Authorization": f"Bearer {self.token}", "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return json.load(r)["result"]
+
+    def get_all(self, trip: str) -> dict:
+        flat = self._cmd("HGETALL", trip) or []
+        return dict(zip(flat[::2], flat[1::2]))
+
+    def get(self, trip: str, field: str):
+        return self._cmd("HGET", trip, field)
+
+    def set(self, trip: str, field: str, value_json: str):
+        self._cmd("HSET", trip, field, value_json)
+
+
+class MemoryStore:
+    """Local dev/tests only: serverless instances do not share memory."""
+
+    def __init__(self):
+        self.data: dict = {}
+
+    def get_all(self, trip):
+        return dict(self.data.get(trip, {}))
+
+    def get(self, trip, field):
+        return self.data.get(trip, {}).get(field)
+
+    def set(self, trip, field, value_json):
+        self.data.setdefault(trip, {})[field] = value_json
+
+
+_memory = MemoryStore()
+
+
+def store():
+    url = os.environ.get("KV_REST_API_URL") or os.environ.get("UPSTASH_REDIS_REST_URL")
+    token = os.environ.get("KV_REST_API_TOKEN") or os.environ.get("UPSTASH_REDIS_REST_TOKEN")
+    if url and token:
+        return UpstashStore(url, token)
+    return _memory if os.environ.get("SYNC_MEMORY") == "1" else None
+
+
+def _err(status: int, message: str) -> JSONResponse:
+    return JSONResponse({"error": message}, status_code=status, headers=NO_STORE)
+
+
+def _open(request: Request):
+    """-> (store, redis key) or an error response. The code itself is never stored, logged or returned."""
+    s = store()
+    if s is None:
+        return None, _err(503, "Sync is not set up yet.")
+    code = request.headers.get("x-trip-code", "")
+    if not CODE_RE.match(code):
+        return None, _err(401, "Enter a valid trip code.")
+    return (s, "trip:" + hashlib.sha256(code.encode()).hexdigest()), None
+
+
+@app.get("/api/sync/status")
+def sync_status():
+    return JSONResponse({"enabled": store() is not None}, headers=NO_STORE)
+
+
+@app.get("/api/sync")
+def sync_get(request: Request):
+    opened, error = _open(request)
+    if error:
+        return error
+    s, trip = opened
+    try:
+        raw = s.get_all(trip)
+    except Exception:
+        return _err(503, "Sync is temporarily unavailable.")
+    items = {k: json.loads(v) for k, v in raw.items() if KEY_RE.match(k)}
+    return JSONResponse({"items": items}, headers=NO_STORE)
+
+
+@app.put("/api/sync")
+async def sync_put(request: Request):
+    opened, error = _open(request)
+    if error:
+        return error
+    s, trip = opened
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict) or "value" not in body:
+        return _err(400, "Invalid sync request.")
+    key, updated = body.get("key"), body.get("updated")
+    if not isinstance(key, str) or not KEY_RE.match(key):
+        return _err(400, "Unknown list.")
+    if not isinstance(updated, int) or isinstance(updated, bool):
+        return _err(400, "Invalid sync request.")
+    value_json = json.dumps(body["value"], ensure_ascii=False, separators=(",", ":"))
+    if len(value_json.encode()) > MAX_VALUE_BYTES:
+        return _err(400, "That list is too large to sync.")
+    try:
+        # HGET then HSET is not atomic; fine for a couple of travellers editing by hand.
+        stored = s.get(trip, key)
+        if stored is not None:
+            current = json.loads(stored)
+            if updated < current["updated"]:
+                return JSONResponse({"saved": False, "item": current}, headers=NO_STORE)
+        s.set(trip, key, json.dumps({"value": body["value"], "updated": updated}, ensure_ascii=False))
+    except Exception:
+        return _err(503, "Sync is temporarily unavailable.")
+    return JSONResponse({"saved": True, "updated": updated}, headers=NO_STORE)
