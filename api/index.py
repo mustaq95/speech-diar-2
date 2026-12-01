@@ -47,10 +47,13 @@ def summarise(city_key: str, payload: dict) -> dict:
 
 
 def _one(city_key: str):
-    try:
-        return city_key, summarise(city_key, fetch(city_key))
-    except Exception:  # one city failing must not sink the others
-        return city_key, None
+    for attempt in range(2):  # Open-Meteo occasionally drops one of three parallel calls; retry once
+        try:
+            return city_key, summarise(city_key, fetch(city_key))
+        except Exception:  # one city failing must not sink the others
+            if attempt:
+                return city_key, None
+            time.sleep(0.5)
 
 
 @app.get("/api/health")
@@ -75,5 +78,7 @@ def weather():
         "source": "open-meteo",
         "days": dict(sorted(days.items())),
     }
+    if any(days is None for _, days in results):  # partial: serve it, but don't cache it anywhere
+        return JSONResponse(data, headers={"Cache-Control": "no-store"})
     _cache.update(at=time.time(), data=data)
     return JSONResponse(data, headers={"Cache-Control": CACHE_HEADER})

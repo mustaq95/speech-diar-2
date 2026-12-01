@@ -63,6 +63,23 @@ def test_partial_failure(monkeypatch):
     r = client.get("/api/weather")
     assert r.status_code == 200
     assert set(r.json()["days"]["2026-12-01"]) == {"auh", "md"}
+    assert r.headers["cache-control"] == "no-store"
+    assert index._cache["data"] is None  # a partial answer is never cached
+
+
+def test_retry_recovers_a_flaky_city(monkeypatch):
+    real = index.fetch
+    fails = {"mk": 1}
+    def flaky(city):
+        if fails.get(city):
+            fails[city] -= 1
+            raise OSError("dropped")
+        return real(city)
+    use_fetch(monkeypatch)
+    real = index.fetch
+    monkeypatch.setattr(index, "fetch", flaky)
+    monkeypatch.setattr(index.time, "sleep", lambda s: None)
+    assert set(client.get("/api/weather").json()["days"]["2026-12-01"]) == {"auh", "md", "mk"}
 
 
 def test_total_failure(monkeypatch):
