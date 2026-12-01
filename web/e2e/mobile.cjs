@@ -13,7 +13,7 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
   const px = process.env.HTTPS_PROXY || process.env.https_proxy
   const remote = /^https:/.test(base)
   const browser = await engine.launch(remote && px ? { proxy: { server: px }, ...(engine === pw.chromium ? { args: ['--ignore-certificate-errors'] } : {}) } : {})
-  for (const name of ['iPhone SE', 'iPhone 14', 'iPhone 14 Pro Max']) {
+  for (const name of ['iPhone SE', 'iPhone 14', 'iPhone 14 Pro Max', 'iPhone 15 Pro', 'iPhone 16']) {
     const { defaultBrowserType, ...dev } = devices[name]
     const ctx = await browser.newContext({ ...dev, ignoreHTTPSErrors: true })
     const page = await ctx.newPage(); const errors = []
@@ -49,6 +49,13 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
       check(hs.tabsPad >= 34, `${name} ${tab}: home bar area not inside the tab bar (${hs.tabsPad}px)`)
       check(hs.headerTop >= 47, `${name} ${tab}: header under the notch (${hs.headerTop}px)`)
       check(!hs.clockCut, `${name} ${tab}: clock runs off screen`)
+      // The iOS quirk: home-screen apps where bottom:0 sits above the home-indicator strip. Nothing but the bar may show below it.
+      const quirk = await page.evaluate(() => {
+        const st = document.createElement('style'); st.textContent = ':root{--sab:34px!important}.tabs{bottom:34px!important}'; document.head.append(st)
+        const hits = [2, 17, 32].map(dy => document.elementFromPoint(innerWidth / 2, innerHeight - dy)?.closest('.tabs') != null)
+        st.remove(); return hits
+      })
+      check(quirk.every(Boolean), `${name} ${tab}: page shows below the tab bar when iOS lifts it (${quirk})`)
       if (shots && name === 'iPhone SE') await page.screenshot({ path: `${shots}/se-${tab}.png` })
     }
     check(!errors.length, `${name}: page errors ${errors}`)
@@ -68,5 +75,5 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
   check(m.display === 'standalone' && m.icons.length >= 3, 'manifest incomplete')
   await browser.close()
   if (failures.length) { console.error('FAIL\n- ' + failures.join('\n- ')); process.exit(1) }
-  console.log('PASS: iPhone SE, 14 and 14 Pro Max, all tabs; icon and manifest served')
+  console.log('PASS: iPhone SE, 14, 14 Pro Max, 15 Pro and 16, all tabs; icon and manifest served')
 })()

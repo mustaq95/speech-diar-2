@@ -312,3 +312,13 @@ input,textarea,select{font-size:16px} /* iOS zooms into any field smaller than 1
     padding:6px max(10px,env(safe-area-inset-left,0px)) calc(6px + var(--sab)) max(10px,env(safe-area-inset-right,0px))}
   .view{padding-bottom:calc(92px + var(--sab))}
 }
+@media (max-width:899px){
+  /* Some iOS versions place a home-screen app's bottom:0 above the home-indicator strip instead of at the screen edge.
+     Extending the bar's background downward fills that strip either way, so no page shows under the bar. */
+  .tabs::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:rgba(15,21,20,.94)}
+}
+html,body{background:var(--bg)}
+@media (max-width:899px){
+  .ios-lifted .tabs{padding-bottom:6px} /* iOS already left the home-indicator strip below the window */
+  .ios-lifted .view{padding-bottom:92px}
+}
