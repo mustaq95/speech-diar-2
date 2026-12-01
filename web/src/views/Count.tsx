@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { DUAS, roundDuas } from '../data/trip'
+import { bookDuas, duasForRound, loadBookDuas, type BookDua, type BookDuas } from '../data/bookDuas'
 import { useStored } from '../lib/hooks'
 
 const C = 2 * Math.PI * 86, GAP = 22 // gap must exceed the round caps' overlap
@@ -11,6 +13,8 @@ export default function Count() {
   const [sai, setSai] = useStored('n.sai', 0)
   const [n, setN] = mode === 'sai' ? [sai, setSai] : [tawaf, setTawaf]
   const [armed, setArmed] = useState(false)
+  const [book, setBook] = useState<BookDuas | null>(bookDuas)
+  useEffect(() => { if (!book) loadBookDuas().then(setBook, () => {}) }, [book]) // falls back to the short du'as below if offline
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -46,7 +50,8 @@ export default function Count() {
       <button className="btn ghost" onClick={() => setN(Math.max(0, n - 1))}>Undo</button>
       <button className="btn ghost" onClick={reset}>{armed ? 'Tap again' : 'Reset'}</button>
     </div>
-    {n < 7 && (() => { const r = roundDuas(mode, n + 1); return (
+    {n < 7 && book && <BookRound mode={mode} round={n + 1} all={book} />}
+    {n < 7 && !book && (() => { const r = roundDuas(mode, n + 1); return (
       <section className="rdua" aria-label="Du‘as for this round">
         <p className="lbl">Du‘as for this {mode === 'tawaf' ? 'round' : 'length'}</p>
         <h3>{r.title}</h3>
@@ -57,4 +62,37 @@ export default function Count() {
       </section>
     ) })()}
   </div>
+}
+
+/** The round's du'as from Rafiq-ul-Haramayn: the ones said every round first, then this round's own. */
+function BookRound({ mode, round, all }: { mode: 'tawaf' | 'sai'; round: number; all: BookDuas }) {
+  const parts = duasForRound(all, mode, round)
+  return (
+    <section className="rdua" aria-label="Du‘as for this round">
+      <p className="lbl">From Rafiq-ul-Haramayn</p>
+      {parts.map(p => <div key={p.heading}>
+        <h3>{p.heading}</h3>
+        {p.duas.map(d => <BookDuaCard key={d.id} d={d} />)}
+      </div>)}
+      {mode === 'sai' && <p className="note">The book gives the same du‘as for every length of Sa‘i.</p>}
+    </section>
+  )
+}
+
+function BookDuaCard({ d }: { d: BookDua }) {
+  const go = useNavigate()
+  const open = () => {
+    try { localStorage.setItem('up.read.book', JSON.stringify('en')); localStorage.setItem('up.read.page.en', JSON.stringify(d.page)) } catch { /* private mode */ }
+    go('/read')
+  }
+  const long = d.en.length > 500
+  return (
+    <div className="dua bdua">
+      <p className="w">{d.when}</p>
+      {d.imgs.map(i => <img key={i.src} src={i.src} width={i.w} height={i.h} alt={i === d.imgs[0] ? `${d.title}, in Arabic` : ''} loading="lazy" />)}
+      {d.tr && <p className="t">{d.tr}</p>}
+      {long ? <details><summary>English translation</summary><p className="e">{d.en}</p></details> : <p className="e">{d.en}</p>}
+      <button className="bookref" onClick={open}>Open in the book, page {d.page}</button>
+    </div>
+  )
 }

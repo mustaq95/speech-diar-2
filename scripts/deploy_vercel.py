@@ -33,7 +33,7 @@ def upload(raw: bytes) -> str:
 
 def files():
     tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
-    books = [f"{BOOKS}/{n}" for n in sorted(os.listdir(os.path.join(ROOT, BOOKS)))] if os.path.isdir(os.path.join(ROOT, BOOKS)) else []
+    books = sorted(os.path.relpath(os.path.join(d, n), ROOT) for d, _, ns in os.walk(os.path.join(ROOT, BOOKS)) for n in ns)  # incl. duas/
     for path in tracked + books:
         if path.startswith(INCLUDE) and not path.startswith(EXCLUDE):
             with open(os.path.join(ROOT, path), "rb") as f:
