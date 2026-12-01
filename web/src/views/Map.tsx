@@ -186,9 +186,9 @@ export default function MapView() {
     return k === v.k ? v : viewAt([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], k, s)
   }
   const home = (s: Snap = snap) => (mosque ? viewBox(boxOf(mosque), s) : viewAt([0, 0], 1, s))
-  const anim = useRef(0)
+  const anim = useRef(0), animEnd = useRef<number>()
   const go = (t: View, smooth = !reduced()) => {
-    cancelAnimationFrame(anim.current)
+    cancelAnimationFrame(anim.current); clearTimeout(animEnd.current)
     const c = vw.current
     if (!smooth) { c.k = t.k; c.x = t.x; c.y = t.y; apply(); return }
     // Glide the map point under the screen centre while the scale changes geometrically: no swing, no overshoot.
@@ -198,10 +198,14 @@ export default function MapView() {
       c.k = k; c.x = mx - (a0[0] + (a1[0] - a0[0]) * e) * k; c.y = my - (a0[1] + (a1[1] - a0[1]) * e) * k
       apply()
       if (p < 1) anim.current = requestAnimationFrame(step)
+      else clearTimeout(animEnd.current)
     }
     anim.current = requestAnimationFrame(step)
+    // Safety net: if frames stall (Low Power Mode, a busy phone), land on the destination anyway.
+    clearTimeout(animEnd.current)
+    animEnd.current = window.setTimeout(() => { cancelAnimationFrame(anim.current); c.k = t.k; c.x = t.x; c.y = t.y; apply() }, 700)
   }
-  useEffect(() => () => cancelAnimationFrame(anim.current), [])
+  useEffect(() => () => { cancelAnimationFrame(anim.current); clearTimeout(animEnd.current) }, [])
 
   // Size: the map fills the view's content box; the sheet carries on under the tab bar (the view's bottom padding).
   useLayoutEffect(() => {

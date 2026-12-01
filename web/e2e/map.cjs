@@ -14,7 +14,9 @@ const TOP = 66 // bottom of the search pill inside the map (Map.tsx)
   const px = process.env.HTTPS_PROXY || process.env.https_proxy
   const browser = await engine.launch(/^https:/.test(base) && px ? { proxy: { server: px }, ...(engine === pw.chromium ? { args: ['--ignore-certificate-errors'] } : {}) } : {})
   const { defaultBrowserType, ...iphone } = devices['iPhone 14']
-  const context = await browser.newContext({ ...iphone, ignoreHTTPSErrors: true })
+  // Headless WebKit runs the sheet's slide animation late, so taps can land on a sheet that is still moving.
+  // There the test uses Reduce Motion (the app's own no-animation path); Chromium exercises the animations.
+  const context = await browser.newContext({ ...iphone, ignoreHTTPSErrors: true, ...(engine === pw.webkit ? { reducedMotion: 'reduce' } : {}) })
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation({ latitude: 21.4229, longitude: 39.8257 }) // just west of the Ka'bah
   await context.addInitScript(() => { // count stopped GPS watches
