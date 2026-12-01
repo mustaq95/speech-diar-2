@@ -24,17 +24,17 @@ button{font:inherit;color:inherit}
 .glow i:nth-child(2){width:50vmax;height:50vmax;right:-25vmax;bottom:-20vmax;background:#6b4b1c;animation-delay:-10s}
 @keyframes float{to{transform:translate(5vmax,6vmax) scale(1.1)}}
 
-.app{position:relative;height:100%;max-width:480px;margin:0 auto;display:grid;grid-template-rows:auto 1fr;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{position:relative;height:100%;max-width:480px;margin:0 auto;display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{display:flex;align-items:center;justify-content:space-between;padding-block:14px 10px;gap:12px}
-.me{display:flex;align-items:center;gap:10px;min-width:0}
+.me{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .av{display:flex}
 .av span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;border:2px solid var(--bg)}
 .av span:first-child{background:var(--sand);color:#2b1e08}
 .av span:last-child{background:var(--mint);color:#0b2a24;margin-left:-10px}
 .me p{font-size:12px;color:var(--mute);line-height:1.2}
 .me b{font-size:15px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.clock{font-size:12px;font-weight:600;padding:8px 12px;border-radius:99px;background:var(--s1);border:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
-.clock span{color:var(--mute);font-weight:500}
+.clock{font-size:15px;font-weight:700;line-height:1.15;text-align:right;padding:7px 14px;border-radius:18px;flex:none;background:var(--s1);border:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock span{display:block;font-size:11px;color:var(--mute);font-weight:500}
 
 main{position:relative;min-height:0}
 .view{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:110px;scrollbar-width:none;animation:in .35s cubic-bezier(.2,.8,.2,1)}
@@ -93,6 +93,15 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.1;text-wra
 .list time{font-size:12.5px;font-weight:600;color:var(--sand);font-variant-numeric:tabular-nums;padding-top:1px}
 .list b{font-weight:600;font-size:14.5px;display:block}
 .list p{font-size:12.5px;color:var(--mute)}
+.list .it{transition:opacity .3s,background .3s}
+.list .it.past{opacity:.42}
+.list .it.now{background:rgba(143,227,207,.08);border-radius:16px;margin-inline:-10px;padding-inline:10px;border-top-color:transparent}
+.list .it.now+.it{border-top-color:transparent}
+.st{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:8px;vertical-align:1px}
+.st:empty{display:none}
+.it.now .st{background:var(--mint);color:#0b2a24}
+.it.next .st{background:rgba(233,201,143,.16);color:var(--sand)}
+.it.past .st{background:var(--s3);color:var(--mute)}
 .list .key b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sand);margin-left:7px;vertical-align:middle}
 
 /* Plan */
@@ -190,7 +199,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <div class="app">
   <header>
     <div class="me"><div class="av" aria-hidden="true"><span>M</span><span>G</span></div><div><p id="greet">Assalamu alaikum</p><b>Mustaq &amp; Ghuncha</b></div></div>
-    <div class="clock" id="clock"><span>Makkah</span> --:--</div>
+    <div class="clock" id="clock" aria-live="off"><span>—</span></div>
   </header>
   <main>
     <section class="view" id="v-today"></section>
@@ -283,12 +292,42 @@ const PACK = ['Passports + Saudi e-visas','Etihad e-tickets','Ihram set ×2 + be
 const $ = s => document.querySelector(s);
 const store = {get(k,d){try{const v=localStorage.getItem('up.'+k);return v==null?d:JSON.parse(v)}catch{return d}}, set(k,v){try{localStorage.setItem('up.'+k,JSON.stringify(v))}catch{}}};
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const now = () => { const q=new URLSearchParams(location.search).get('now'); return q?new Date(q):new Date(); }; // ?now=ISO previews any moment
+const T0 = Date.now(), Q = new URLSearchParams(location.search).get('now');
+const now = () => Q ? new Date(+new Date(Q) + Date.now() - T0) : new Date(); // ?now=ISO previews from any moment, then keeps ticking
 const tz = c => c==='AUH' ? 'Asia/Dubai' : 'Asia/Riyadh';
 const hm = (iso,z) => new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:z});
 const dmy = (iso,z) => new Date(iso).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:z});
 const ymd = (d,z) => d.toLocaleDateString('en-CA',{timeZone:z});
-const todayId = () => { const t=ymd(now(),'Asia/Riyadh'); return t<DAYS[0].d?DAYS[0].d:t>DAYS.at(-1).d?DAYS.at(-1).d:t; };
+// Where you are right now, from the flight times: Abu Dhabi until landing in Jeddah and after landing back home.
+const place = (n=now()) => FLIGHTS.some(f=>n>=new Date(f.dep)&&n<new Date(f.arr)) ? ['In the air', n < new Date(FLIGHTS[0].arr) ? 'Asia/Dubai' : 'Asia/Riyadh'] : n < new Date(FLIGHTS[0].arr) || n >= new Date(FLIGHTS[1].arr) ? ['Abu Dhabi','Asia/Dubai'] : ymd(n,'Asia/Riyadh') >= '2026-12-05' && n >= new Date('2026-12-05T10:15:00+03:00') ? ['Madinah','Asia/Riyadh'] : ['Makkah','Asia/Riyadh'];
+// shortcut: prayer-word times are approximate for early December, upgrade to computed prayer times if added later.
+const APPROX = {'Fajr':325,'After Fajr':375,'Morning':540,'Day':780,'Midday':750,'Slot':600,'Asr':935,'Maghrib':1060,'Evening':1110,'Night':1260};
+const dayTz = id => id==='2026-12-01' ? 'Asia/Dubai' : 'Asia/Riyadh';
+const EVTZ = {'2026-12-07|16:55':'Asia/Dubai'}; // landing time is Abu Dhabi local
+const minsIn = (n,z) => { const [h,m]=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:z}).split(':'); return +h*60 + +m; };
+function evMins(id, list){ // start minute of each item in the day's own clock; null when unknown
+  let prev = null;
+  return list.map(e=>{ const t=String(e[0]).trim(), mm=t.match(/(\d{1,2}):(\d{2})/);
+    let v = mm ? +mm[1]*60 + +mm[2] : t in APPROX ? APPROX[t] : t==='After' && prev!=null ? prev+45 : null;
+    if(v!=null && EVTZ[id+'|'+t]) v -= 60; // shift Abu Dhabi time onto the Riyadh clock used for this day
+    if(v!=null) prev = v; return v; });
+}
+function markLive(root, id){ // tag each plan row as done / now / next for today
+  const rows = [...root.querySelectorAll('.it[data-i]')]; if(!rows.length) return;
+  const n = now(), isToday = ymd(n, dayTz(id)) === id, past = ymd(n, dayTz(id)) > id;
+  const mins = evMins(id, events(id)), cur = minsIn(n, dayTz(id));
+  const starts = mins.map((m,i)=>m==null?null:m), ends = starts.map((m,i)=>{ if(m==null) return null; const nx = starts.slice(i+1).find(x=>x!=null&&x>m); return Math.min(nx ?? m+90, m+120); });
+  let nextSet = false;
+  rows.forEach(r=>{ const i=+r.dataset.i, st=r.querySelector('.st'); let c='', label='';
+    if(past) { c='past'; }
+    else if(isToday && starts[i]!=null){
+      if(ends[i] <= cur){ c='past'; label='Done'; }
+      else if(starts[i] <= cur){ c='now'; label='Now'; }
+      else if(!nextSet){ nextSet=true; c='next'; const d=starts[i]-cur; label = 'In ' + (d>=60 ? Math.floor(d/60)+'h '+(d%60)+'m' : d+'m'); }
+    }
+    r.classList.remove('past','now','next'); if(c) r.classList.add(c); if(st && st.textContent!==label) st.textContent = label; });
+}
+const todayId = () => { const t=ymd(now(),place()[1]); return t<DAYS[0].d?DAYS[0].d:t>DAYS.at(-1).d?DAYS.at(-1).d:t; };
 const events = id => store.get('ev'+id, DAYS.find(d=>d.d===id).ev);
 const duaHTML = k => { const [w,a,t,e]=DUA[k]; return `<div class="dua"><p class="w">${w}</p><p class="a">${a}</p><p class="t">${t}</p><p class="e">${e}</p></div>`; };
 const tip = hi => hi>=30 ? 'Hot by midday. Do Tawaf after Isha or before Fajr.' : 'Mild days and cool nights. Bring a light layer for Fajr.';
@@ -296,6 +335,7 @@ const tip = hi => hi>=30 ? 'Hot by midday. Do Tawaf after Isha or before Fajr.' 
 // ---------- Today ----------
 function today(){
   const id = todayId(), d = DAYS.find(x=>x.d===id), w = d.wx[0], n = now();
+  $('#v-today').dataset.day = id;
   $('#v-today').innerHTML = `
     <div class="status">
       <svg class="k" viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c98f"/><stop offset="1" stop-color="#e9c98f" stop-opacity="0"/></linearGradient></defs><circle cx="80" cy="80" r="70" fill="none" stroke="url(#kg)" stroke-width=".8" stroke-dasharray="2 5"/><circle cx="80" cy="80" r="52" fill="none" stroke="url(#kg)" stroke-width=".8"/><rect x="58" y="56" width="44" height="48" rx="2" fill="#0b0f0e" stroke="#e9c98f" stroke-width=".8"/><rect x="58" y="66" width="44" height="6" fill="#e9c98f" opacity=".9"/></svg>
@@ -320,15 +360,19 @@ function today(){
         <div class="r"><p class="ap">${f.to}</p><p class="tm">${hm(f.arr,tz(f.to))}</p></div></div>`).join('')}
     </div>
     <div class="tile list">
-      <p class="lbl" style="margin-bottom:6px">Today’s plan: ${esc(d.title)}</p>
-      ${events(id).map(e=>`<div class="it ${e[3]?'key':''}"><time>${esc(e[0])}</time><div><b>${esc(e[1])}</b>${e[2]?`<p>${esc(e[2])}</p>`:''}</div><span></span></div>`).join('')}
+      <p class="lbl" style="margin-bottom:6px">Today’s plan: ${esc(d.title)}, ${dmy(id+'T12:00:00+03:00','Asia/Riyadh')}</p>
+      ${events(id).map((e,i)=>`<div class="it ${e[3]?'key':''}" data-i="${i}"><time>${esc(e[0])}</time><div><b>${esc(e[1])}</b><span class="st"></span>${e[2]?`<p>${esc(e[2])}</p>`:''}</div><span></span></div>`).join('')}
     </div>`;
   tick();
 }
 function tick(){
-  const n = now(), h = +n.toLocaleString('en-GB',{hour:'numeric',hour12:false,timeZone:'Asia/Riyadh'});
+  const n = now(), [city, z] = place(n), h = minsIn(n, z)/60;
   $('#greet').textContent = h<12?'Good morning':h<18?'Good afternoon':'Good evening';
-  $('#clock').innerHTML = '<span>Makkah</span> ' + n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Riyadh'});
+  $('#clock').innerHTML = `<span>${city}, ${n.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:z})}</span>${n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:z})}`;
+  const tv = $('#v-today');
+  if(!tv.hidden && tv.dataset.day && tv.dataset.day !== todayId()) return today(); // midnight rollover
+  if(!tv.hidden) markLive(tv, tv.dataset.day);
+  if(!$('#v-plan').hidden) markLive($('#v-plan'), day);
   if(!$('#hl')) return;
   const m = MILESTONES.find(x=>new Date(x.t)>n);
   if(!m){ $('#phase').textContent='Home'; $('#hl').innerHTML='Umrah mubarak'; $('#cd').hidden=true; $('#nx').textContent='May Allah accept it and invite you back.'; return; }
@@ -396,10 +440,11 @@ function plan(){
     <div class="wxrow">${d.wx.map(w=>`<a class="wxp" href="${LIVE[w[0]]}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${w[2]} ${w[3]}° / ${w[4]}° <span>${esc(w[1])}</span></a>`).join('')}</div>
     <p class="tip">${tip(Math.max(...d.wx.map(w=>w[3])))}</p>
     <div class="tile list">
-      ${events(day).map((e,i)=>`<div class="it ${e[3]?'key':''}"><time>${esc(e[0])}</time><div><b>${esc(e[1])}</b>${e[2]?`<p>${esc(e[2])}</p>`:''}</div><button class="del" data-i="${i}" aria-label="Delete ${esc(e[1])}">×</button></div>`).join('')}
+      ${events(day).map((e,i)=>`<div class="it ${e[3]?'key':''}" data-i="${i}"><time>${esc(e[0])}</time><div><b>${esc(e[1])}</b><span class="st"></span>${e[2]?`<p>${esc(e[2])}</p>`:''}</div><button class="del" data-i="${i}" aria-label="Delete ${esc(e[1])}">×</button></div>`).join('')}
       <form class="add" id="evf"><input class="t" id="evt" placeholder="Time" aria-label="Time"><input id="evn" placeholder="Add to this day" aria-label="New plan item" required><button class="btn">Add</button></form>
     </div>
     <p class="lbl" style="text-align:center;font-weight:600;letter-spacing:.04em;text-transform:none">Flights are confirmed. The rest is a suggested plan. Weather shows typical temperatures.</p>`;
+  markLive($('#v-plan'), day);
   document.querySelectorAll('.days button').forEach(b=>b.onclick=()=>{ day=b.dataset.d; plan(); });
   document.querySelectorAll('#v-plan .del').forEach(b=>b.onclick=()=>{ const e=events(day).slice(); e.splice(+b.dataset.i,1); store.set('ev'+day,e); plan(); });
   $('#evf').onsubmit = f=>{ f.preventDefault(); const n=$('#evn').value.trim(); if(!n) return; store.set('ev'+day,[...events(day),[$('#evt').value.trim()||'—',n,'']]); plan(); };
