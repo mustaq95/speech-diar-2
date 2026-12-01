@@ -177,7 +177,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.1;text-wra
 .chk input:checked+span{color:var(--faint);text-decoration:line-through}
 
 /* Tab bar */
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:6px;border-radius:26px;background:rgba(19,27,26,.78);backdrop-filter:blur(22px) saturate(150%);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.5);z-index:5;width:min(448px,calc(100% - 32px))}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sab));display:flex;gap:2px;padding:6px;border-radius:26px;background:rgba(19,27,26,.78);backdrop-filter:blur(22px) saturate(150%);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.5);z-index:5;width:min(448px,calc(100% - 32px))}
 .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border-radius:20px;color:var(--faint);text-decoration:none;font-size:10.5px;font-weight:700;transition:.2s}
 .tabs a svg{width:22px;height:22px}
 .tabs a.on{background:var(--s3);color:var(--ink)}
@@ -216,7 +216,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .syncb i.syncing,.syncb i.offline{background:var(--sand)}
 .syncb i.error{background:var(--rose)}
 .sheet-bg{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);animation:fade .2s}
-.sheet{position:relative;width:min(480px,100%);max-height:90%;overflow-y:auto;display:grid;gap:14px;padding:22px 16px calc(20px + env(safe-area-inset-bottom,0px));background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:var(--r) var(--r) 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.5);animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
+.sheet{position:relative;width:min(480px,100%);max-height:90%;overflow-y:auto;display:grid;gap:14px;padding:22px 16px calc(20px + var(--sab));background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:var(--r) var(--r) 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.5);animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
 .sheet h3{font-size:20px;font-weight:800;letter-spacing:-.02em;padding-right:44px}
 .sheet p{font-size:14px;color:var(--mute)}
 .sheet .add{margin-top:0}
@@ -248,7 +248,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 /* iPhone home-screen app */
 html{-webkit-text-size-adjust:100%}
 body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-.app{padding-top:env(safe-area-inset-top,0px)} /* full-screen mode runs under the status bar and notch */
+.app{padding-top:var(--sat)} /* full-screen mode runs under the status bar and notch */
 button,a,label,input{touch-action:manipulation} /* no double-tap zoom when tapping the counter quickly */
 .tap{-webkit-user-select:none;user-select:none}
 input,textarea,select{font-size:16px} /* iOS zooms into any field smaller than 16px */
@@ -303,3 +303,12 @@ input,textarea,select{font-size:16px} /* iOS zooms into any field smaller than 1
 .pages{display:flex;flex-direction:column;margin-inline:auto}
 .pg{background:#fff;border-radius:12px;overflow:hidden;flex:none}
 .pg canvas{display:block}
+/* Home-screen app: names in full, tab bar docked to the bottom edge like a native iPhone app */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)} /* tests override these to simulate the notch and home bar */
+.me b{text-overflow:clip}
+.clock{padding:7px 12px}
+@media (max-width:899px){
+  .tabs{left:0;right:0;bottom:0;transform:none;width:auto;border-radius:24px 24px 0 0;border:0;border-top:1px solid var(--line);background:rgba(15,21,20,.94);box-shadow:0 -12px 30px rgba(0,0,0,.45);
+    padding:6px max(10px,env(safe-area-inset-left,0px)) calc(6px + var(--sab)) max(10px,env(safe-area-inset-right,0px))}
+  .view{padding-bottom:calc(92px + var(--sab))}
+}

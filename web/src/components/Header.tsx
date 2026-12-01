@@ -12,7 +12,7 @@ export default function Header() {
     <header>
       <div className="me">
         <div className="av" aria-hidden="true"><span>{TRAVELLERS.m[0]}</span><span>{TRAVELLERS.g[0]}</span></div>
-        <div><p id="greet">{greeting(now)}</p><b>{TRAVELLERS.m} &amp; {TRAVELLERS.g}</b></div>
+        <div><p id="greet">{greeting(now)}, {city === 'In the air' ? 'in the air' : city}</p><b>{TRAVELLERS.m} &amp; {TRAVELLERS.g}</b></div>
       </div>
       <div className="hd-r">
         <button className="syncb" onClick={() => setOpen(true)} aria-label={`Sync: ${sync.state}`} aria-haspopup="dialog" aria-expanded={open}>
@@ -21,7 +21,7 @@ export default function Header() {
           </svg>
           <i className={sync.state} />
         </button>
-        <div className="clock" id="clock"><span>{city}, {dayLabel(now, tz)}</span>{hm(now, tz)}</div>
+        <div className="clock" id="clock"><span>{dayLabel(now, tz)}</span>{hm(now, tz)}</div>
       </div>
       {open && <SyncPanel onClose={() => setOpen(false)} />}
     </header>

@@ -33,6 +33,22 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
       check(!r.small.length, `${name} ${tab}: text fields under 16px zoom on iOS: ${r.small}`)
       check(!r.tiny.length, `${name} ${tab}: tap targets under 36px: ${r.tiny}`)
       check(r.tabsOn, `${name} ${tab}: tab bar not at the bottom`)
+      // Home-screen launch: simulate the notch (47px) and home bar (34px) that iOS reports in full-screen mode.
+      const hs = await page.evaluate(() => {
+        const st = document.createElement('style'); st.textContent = ':root{--sat:47px!important;--sab:34px!important}'; document.head.append(st)
+        const names = document.querySelector('.me b'), tabs = document.querySelector('.tabs'), hdr = document.querySelector('header')
+        const t = tabs.getBoundingClientRect(), out = {
+          namesCut: names.scrollWidth > names.clientWidth + 1, namesText: names.textContent,
+          tabsGap: Math.round(innerHeight - t.bottom), tabsPad: parseFloat(getComputedStyle(tabs).paddingBottom),
+          headerTop: Math.round(hdr.getBoundingClientRect().top), clockCut: (() => { const c = document.querySelector('.clock'); return c.getBoundingClientRect().right > innerWidth })(),
+        }
+        st.remove(); return out
+      })
+      check(!hs.namesCut, `${name} ${tab}: names cut off ("${hs.namesText}")`)
+      check(hs.tabsGap === 0, `${name} ${tab}: tab bar floats ${hs.tabsGap}px above the bottom edge`)
+      check(hs.tabsPad >= 34, `${name} ${tab}: home bar area not inside the tab bar (${hs.tabsPad}px)`)
+      check(hs.headerTop >= 47, `${name} ${tab}: header under the notch (${hs.headerTop}px)`)
+      check(!hs.clockCut, `${name} ${tab}: clock runs off screen`)
       if (shots && name === 'iPhone SE') await page.screenshot({ path: `${shots}/se-${tab}.png` })
     }
     check(!errors.length, `${name}: page errors ${errors}`)
