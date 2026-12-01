@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useRef, useState, type TouchEvent } from 'react'
+import { useDeferredValue, useEffect, useRef, useState } from 'react'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist/legacy/build/pdf'
 import { BOOKS } from '../data/books'
 import { useStored } from '../lib/hooks'
@@ -41,9 +41,7 @@ export default function Read() {
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [pageInput, setPageInput] = useState(String(page))
-  const canvas = useRef<HTMLCanvasElement>(null)
   const frame = useRef<HTMLDivElement>(null)
-  const swipe = useRef<number | null>(null)
   const total = doc?.numPages ?? 0
 
   useEffect(() => { setPageInput(String(page)) }, [page])
@@ -65,37 +63,48 @@ export default function Read() {
     return () => { off = true }
   }, [book.text, q.length >= 2]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Draw the current page sharp for this screen, at the chosen zoom.
+  // Continuous scroll: every page gets a placeholder of the right height; PageCanvas draws only those near the screen.
+  const searching = q.length >= 2
+  const [width, setWidth] = useState(0)
+  const [aspect, setAspect] = useState(1.414) // A5; replaced by the real page shape once the book opens
+  useEffect(() => { doc?.getPage(1).then(p => { const v = p.getViewport({ scale: 1 }); setAspect(v.height / v.width) }) }, [doc])
   useEffect(() => {
-    if (!doc || !canvas.current || !frame.current || q.length >= 2) return
-    let task: RenderTask | null = null, off = false
-    const n = Math.min(Math.max(1, page), doc.numPages)
-    doc.getPage(n).then(p => {
-      if (off || !canvas.current || !frame.current) return
-      const fit = frame.current.clientWidth / p.getViewport({ scale: 1 }).width
-      const vp = p.getViewport({ scale: fit * ZOOMS[zoom] })
-      const dpr = Math.min(window.devicePixelRatio || 1, 3)
-      const c = canvas.current
-      c.width = Math.floor(vp.width * dpr); c.height = Math.floor(vp.height * dpr)
-      c.style.width = `${Math.floor(vp.width)}px`; c.style.height = `${Math.floor(vp.height)}px`
-      task = p.render({ canvasContext: c.getContext('2d')!, viewport: vp, transform: dpr === 1 ? undefined : [dpr, 0, 0, dpr, 0, 0] })
-      task.promise.catch(() => { /* cancelled by a newer page */ })
-    })
-    return () => { off = true; task?.cancel() }
-  }, [doc, page, zoom, q.length >= 2]) // eslint-disable-line react-hooks/exhaustive-deps
+    const el = frame.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth))
+    ro.observe(el); setWidth(el.clientWidth)
+    return () => ro.disconnect()
+  }, [doc, searching])
+  const pageW = Math.floor(width * ZOOMS[zoom]), pageH = Math.round(pageW * aspect), GAP = 10
+  const view = () => frame.current?.closest('.view') as HTMLElement | null
+  // Page n's scroll position, keeping it clear of the pinned page controls above it.
+  const topOf = (n: number) => frame.current!.offsetTop + (n - 1) * (pageH + GAP) - ((frame.current!.previousElementSibling as HTMLElement | null)?.offsetHeight ?? 0) - 8
+
+  // Back on the reader (open, new book, after a search): scroll to the remembered page.
+  useEffect(() => {
+    if (!doc || !pageH || searching || !frame.current) return
+    view()?.scrollTo({ top: topOf(Math.min(Math.max(1, page), doc.numPages)) })
+  }, [doc, pageH, searching]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // While scrolling, the page under the top third of the screen is the current page.
+  useEffect(() => {
+    const v = view()
+    if (!v || !doc || !pageH || searching) return
+    let raf = 0
+    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      if (!frame.current) return
+      const n = Math.floor((v.scrollTop + v.clientHeight / 3 - frame.current.offsetTop) / (pageH + GAP)) + 1
+      setPage(Math.min(Math.max(1, n), doc.numPages))
+    }) }
+    v.addEventListener('scroll', onScroll, { passive: true })
+    return () => { v.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
+  }, [doc, pageH, searching]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = (n: number) => {
     if (!total) return
-    setPage(Math.min(Math.max(1, n), total))
-    frame.current?.scrollTo({ top: 0, left: 0 })
-    frame.current?.closest('.view')?.scrollTo({ top: 0 })
-  }
-  const onTouchStart = (e: TouchEvent) => { swipe.current = zoom === 0 && e.touches.length === 1 ? e.touches[0].clientX : null }
-  const onTouchEnd = (e: TouchEvent) => {
-    if (swipe.current == null) return
-    const dx = e.changedTouches[0].clientX - swipe.current
-    if (Math.abs(dx) > 60) go(page + (dx < 0 ? 1 : -1)) // swipe left for the next page
-    swipe.current = null
+    const t = Math.min(Math.max(1, n), total)
+    setPage(t)
+    if (frame.current && pageH) view()?.scrollTo({ top: topOf(t) })
   }
 
   const hits = q.length >= 2 && pages ? searchPages(pages, q) : []
@@ -138,10 +147,42 @@ export default function Read() {
           <button className="btn ghost" onClick={() => setZoom(z => Math.min(ZOOMS.length - 1, z + 1))} disabled={zoom === ZOOMS.length - 1} aria-label="Zoom in">+</button>
         </span>
       </div>
-      <div className="pageframe" ref={frame} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className="pageframe" ref={frame}>
         {!doc && !error && <p className="readmsg">Opening the book…</p>}
-        <canvas ref={canvas} hidden={!doc} role="img" aria-label={`${book.title}, page ${page}`} />
+        {doc && pageW > 0 && <div className="pages" style={{ width: pageW, gap: GAP }}>
+          {Array.from({ length: doc.numPages }, (_, i) => <PageCanvas key={`${book.id}-${i}`} doc={doc} n={i + 1} width={pageW} height={pageH} label={`${book.title}, page ${i + 1}`} />)}
+        </div>}
       </div>
     </>}
+  </div>
+}
+
+/** One page: a placeholder of the right size, drawn only while within about a screen of view and cleared after. */
+function PageCanvas({ doc, n, width, height, label }: { doc: PDFDocumentProxy; n: number; width: number; height: number; label: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '1200px 0px' })
+    io.observe(box.current!)
+    return () => io.disconnect()
+  }, [])
+  useEffect(() => {
+    const c = canvas.current
+    if (!near || !c) return
+    let task: RenderTask | null = null, off = false
+    doc.getPage(n).then(p => {
+      if (off) return
+      const vp = p.getViewport({ scale: width / p.getViewport({ scale: 1 }).width })
+      // Sharp on retina, but capped near 4 megapixels a page: iOS Safari kills tabs that hold too much canvas memory.
+      const px = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(4e6 / (vp.width * vp.height)))
+      c.width = Math.floor(vp.width * px); c.height = Math.floor(vp.height * px)
+      task = p.render({ canvasContext: c.getContext('2d')!, viewport: vp, transform: px === 1 ? undefined : [px, 0, 0, px, 0, 0] })
+      task.promise.catch(() => { /* scrolled away or zoom changed */ })
+    })
+    return () => { off = true; task?.cancel(); c.width = 0; c.height = 0 } // free the memory once far away
+  }, [near, doc, n, width])
+  return <div ref={box} className="pg" style={{ height }}>
+    <canvas ref={canvas} role="img" aria-label={label} style={{ width, height }} />
   </div>
 }

@@ -11,12 +11,13 @@ const fail = m => { console.error('FAIL: ' + m); process.exit(1) }
   const { defaultBrowserType, ...iphone } = devices['iPhone 14']
   const page = await (await browser.newContext({ ...iphone, ignoreHTTPSErrors: true })).newPage()
   const errors = []; page.on('pageerror', e => errors.push(e.message))
-  const inked = () => page.$eval('.pageframe canvas', c => { // the page really drew: some dark pixels on white
+  const cur = async () => +(await page.inputValue('#pagenum'))
+  const inked = async () => page.$eval(`.pg:nth-child(${await cur()}) canvas`, c => { // the current page really drew: dark ink on white
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let dark = 0
     for (let i = 0; i < d.length; i += 4 * 97) if (d[i] < 128) dark++
     return c.width > 300 && dark > 20
   })
-  const waitDrawn = () => page.waitForFunction(() => { const c = document.querySelector('.pageframe canvas'); return c && !c.hidden && c.width > 300 }, null, { timeout: 30000 })
+  const waitDrawn = async () => { const n = await cur(); await page.waitForFunction(n => { const c = document.querySelector(`.pg:nth-child(${n}) canvas`); return c && c.width > 300 }, n, { timeout: 30000 }) }
 
   await page.goto(base + '/#/read', { waitUntil: 'networkidle' })
   await waitDrawn(); await page.waitForTimeout(800)
@@ -25,6 +26,19 @@ const fail = m => { console.error('FAIL: ' + m); process.exit(1) }
 
   await page.click('button[aria-label="Next page"]'); await page.waitForTimeout(600)
   if ((await page.inputValue('#pagenum')) !== '2') fail('next page')
+
+  // Scrolling moves through the book and the page number follows.
+  const before = await cur()
+  for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 500); await page.waitForTimeout(150) }
+  await page.waitForTimeout(500)
+  if (!((await cur()) > before)) fail('scrolling did not advance the page number')
+  await waitDrawn(); await page.waitForTimeout(800)
+  if (!(await inked())) fail('scrolled-to page did not render')
+  const drawn = await page.$$eval('.pg canvas', cs => cs.filter(c => c.width > 300).length)
+  if (drawn > 12) fail(`too many pages held in memory: ${drawn}`)
+  await page.click('button[aria-label="Previous page"]'); await page.waitForTimeout(400)
+  await page.fill('#pagenum', '2'); await page.press('#pagenum', 'Enter'); await page.waitForTimeout(600)
+  if ((await cur()) !== 2) fail('typing a page number did not jump back')
 
   await page.fill('#booksearch', 'bab us salam')
   await page.waitForSelector('.hit', { timeout: 15000 })

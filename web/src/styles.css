@@ -283,7 +283,7 @@ input,textarea,select{font-size:16px} /* iOS zooms into any field smaller than 1
 .pager .zoom{display:flex;gap:4px;margin-left:4px}
 .pageframe{overflow:auto;border-radius:16px;background:#fff;-webkit-overflow-scrolling:touch;max-width:100%;min-height:200px;touch-action:pan-x pan-y pinch-zoom}
 .pageframe canvas{display:block}
-.pageframe .readmsg{color:#555;padding:20px}
+.pageframe .readmsg{padding:20px 0}
 .results{display:grid;gap:8px}
 .hit{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:14px 16px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
 .hit:hover{background:var(--s2)}
@@ -297,3 +297,9 @@ input,textarea,select{font-size:16px} /* iOS zooms into any field smaller than 1
 .pager input{width:52px}
 .pager .zoom .btn{min-width:40px;padding:0}
 .pager form{gap:4px}
+/* Read: continuous scroll */
+.pager{position:sticky;top:0;z-index:3;background:var(--bg);padding-block:8px;margin-block:-8px;box-shadow:0 10px 16px -12px rgba(0,0,0,.6)}
+.pageframe{background:transparent;overflow-x:auto;overflow-y:hidden;border-radius:0;min-height:0}
+.pages{display:flex;flex-direction:column;margin-inline:auto}
+.pg{background:#fff;border-radius:12px;overflow:hidden;flex:none}
+.pg canvas{display:block}
