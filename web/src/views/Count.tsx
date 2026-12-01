@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { DUAS, roundDuas } from '../data/trip'
 import { useStored } from '../lib/hooks'
 
 const C = 2 * Math.PI * 86, GAP = 22 // gap must exceed the round caps' overlap
@@ -45,5 +46,15 @@ export default function Count() {
       <button className="btn ghost" onClick={() => setN(Math.max(0, n - 1))}>Undo</button>
       <button className="btn ghost" onClick={reset}>{armed ? 'Tap again' : 'Reset'}</button>
     </div>
+    {n < 7 && (() => { const r = roundDuas(mode, n + 1); return (
+      <section className="rdua" aria-label="Du‘as for this round">
+        <p className="lbl">Du‘as for this {mode === 'tawaf' ? 'round' : 'length'}</p>
+        <h3>{r.title}</h3>
+        {r.keys.map(k => { const d = DUAS[k]; return (
+          <div className="dua" key={k}><p className="w">{d.when}</p><p className="a" lang="ar">{d.ar}</p><p className="t">{d.tr}</p><p className="e">{d.en}</p></div>
+        ) })}
+        <p className="note">No du‘a is fixed for a particular round, so these repeat each time. Add your own du‘as, in any language.</p>
+      </section>
+    ) })()}
   </div>
 }

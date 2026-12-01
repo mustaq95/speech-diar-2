@@ -338,3 +338,8 @@ button.clock{font-family:inherit;color:inherit;cursor:pointer}
 @media (max-width:400px){.av{display:none}} /* room for the map button with the names in full */
 @media (max-width:360px){header{gap:8px}.hd-r{gap:6px}.clock{padding:6px 8px}}
 @media (max-width:340px){.clock span{display:none}.clock{min-height:40px}.me b{font-size:14px}} /* 320px: the time alone, so the names fit next to the map button */
+/* Counter du'as */
+.rdua{width:100%;display:grid;gap:10px;text-align:left;margin-top:6px}
+.rdua h3{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.rdua .note{font-size:12.5px;color:var(--mute)}
+.rdua .dua{margin-top:0}

@@ -84,6 +84,9 @@ export const DUAS: Record<string, Dua> = {
   talbiyah: { when: 'Talbiyah', ar: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ', tr: 'Labbayk Allāhumma labbayk, labbayka lā sharīka laka labbayk, inna l-ḥamda wa n-ni‘mata laka wa l-mulk, lā sharīka lak', en: 'Here I am, O Allah, here I am. You have no partner. All praise, blessing and dominion are Yours.' },
   bismillah: { when: 'At the Black Stone, each round', ar: 'بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ', tr: 'Bismillāhi wallāhu akbar', en: 'In the name of Allah; Allah is the Greatest.' },
   yemeni: { when: 'Yemeni Corner → Black Stone', ar: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', tr: 'Rabbanā ātinā fi d-dunyā ḥasanatan wa fi l-ākhirati ḥasanatan wa qinā ‘adhāba n-nār', en: 'Our Lord, give us good in this world and the Hereafter, and protect us from the Fire.' },
+  dhikr: { when: 'While walking: any du‘a, in any language', ar: 'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ', tr: 'Subḥānallāh, walḥamdu lillāh, wa lā ilāha illallāh, wallāhu akbar', en: 'Glory be to Allah, all praise is for Allah, there is no god but Allah, and Allah is the Greatest.' },
+  safaMarwah: { when: 'On Safa and on Marwah, facing the Ka‘bah: say it three times, with your own du‘a in between', ar: 'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ', tr: 'Allāhu akbar, Allāhu akbar, Allāhu akbar. Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa huwa ‘alā kulli shay’in qadīr. Lā ilāha illallāhu waḥdah, anjaza wa‘dah, wa naṣara ‘abdah, wa hazamal-aḥzāba waḥdah', en: 'Allah is the Greatest (three times). There is no god but Allah alone, without partner; His is the dominion and His is the praise, and He has power over all things. There is no god but Allah alone; He fulfilled His promise, gave victory to His servant, and alone defeated the confederates.' },
+  milayn: { when: 'Between the green lights (men walk briskly)', ar: 'رَبِّ اغْفِرْ وَارْحَمْ، إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ', tr: 'Rabbighfir warḥam, innaka antal-a‘azzul-akram', en: 'My Lord, forgive and have mercy. You are the Most Mighty, the Most Generous.' },
   safa: { when: 'Approaching Safa', ar: 'إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ · أَبْدَأُ بِمَا بَدَأَ اللَّهُ بِهِ', tr: 'Inna ṣ-Ṣafā wa l-Marwata min sha‘ā’iri llāh. Abda’u bimā bada’a llāhu bih', en: 'Safa and Marwah are among the symbols of Allah. I begin with what Allah began with.' },
 }
 
@@ -122,3 +125,11 @@ export const RITES: Rite[] = [
 ]
 
 export const PACK = ['Passports + Saudi e-visas', 'Etihad e-tickets', 'Ihram set ×2 + belt with pouch', 'Modest abayas + socks', 'Unscented soap and deodorant', 'Comfortable sandals + shoe bag', 'Nusuk app (Rawdah booking)', 'Haramain train tickets', 'Power bank + Saudi eSIM', 'Prayer mat + pocket Qur’an', 'Du‘a list for family', 'Water bottle + basic meds']
+
+/** The du'as for one round of Tawaf or one length of Sa'i (1–7), in the order they come up while walking.
+ *  The Sunnah fixes no special du'a per round, so every round shows the same authentic ones. */
+export function roundDuas(mode: 'tawaf' | 'sai', round: number): { title: string; keys: string[] } {
+  if (mode === 'tawaf') return { title: `Round ${round}: from the Black Stone, Ka‘bah on your left`, keys: ['bismillah', 'dhikr', 'yemeni'] }
+  const fromSafa = round % 2 === 1 // lengths 1, 3, 5, 7 start at Safa
+  return { title: `Length ${round}: ${fromSafa ? 'Safa → Marwah' : 'Marwah → Safa'}`, keys: [...(round === 1 ? ['safa'] : []), 'safaMarwah', 'milayn', 'dhikr'] }
+}
