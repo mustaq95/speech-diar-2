@@ -322,3 +322,9 @@ html,body{background:var(--bg)}
   .ios-lifted .tabs{padding-bottom:6px} /* iOS already left the home-indicator strip below the window */
   .ios-lifted .view{padding-bottom:92px}
 }
+/* Screen check */
+button.clock{font-family:inherit;color:inherit;cursor:pointer}
+.sc{display:grid;gap:2px;margin:0}
+.sc div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.sc dt{color:var(--mute)}
+.sc dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere;max-width:62vw}

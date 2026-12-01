@@ -40,7 +40,9 @@ function DayPlan({ d, now, live }: { d: Day; now: Date; live: WeatherResponse | 
 
 export default function Plan() {
   const now = useNow(), t = todayId(now), live = useWeather()
-  const [sel, setSel] = useState<string | null>(null)
+  // Remember the chosen day through reloads (this session only), so an item added to Friday is still on screen after a reload.
+  const [sel, setSelState] = useState<string | null>(() => { try { return sessionStorage.getItem('up.plan.day') } catch { return null } })
+  const setSel = (v: string) => { setSelState(v); try { sessionStorage.setItem('up.plan.day', v) } catch { /* private mode */ } }
   const id = sel ?? t, d = DAYS.find(x => x.id === id)!
   return (
     <>

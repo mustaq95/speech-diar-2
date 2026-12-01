@@ -59,6 +59,8 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
     const n0 = await page.locator('#v-plan .it').count()
     await page.fill('input[placeholder="Add to this day"]', 'Smoke test item'); await page.click('#v-plan form button')
     check(await page.locator('#v-plan .it').count() === n0 + 1, `${name}: add plan item`)
+    await page.reload({ waitUntil: 'networkidle' }) // the reported bug: after a reload the item must still be on screen
+    check(/Smoke test item/.test(await page.textContent('#v-plan')), `${name}: added item not on screen after reload`)
     await page.click('.days button:nth-child(5)'); await page.click('.days button:nth-child(4)')
     check(/Smoke test item/.test(await page.textContent('#v-plan')), `${name}: item lost after switching days`)
     await page.click('.days button:nth-child(5)')

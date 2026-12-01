@@ -4,10 +4,11 @@ import { useNow } from '../lib/hooks'
 import { useSyncStatus } from '../lib/sync'
 import { dayLabel, greeting, hm, place } from '../lib/time'
 import SyncPanel from './SyncPanel'
+import ScreenCheck from './ScreenCheck'
 
 export default function Header() {
   const now = useNow(), [city, tz] = place(now)
-  const sync = useSyncStatus(), [open, setOpen] = useState(false)
+  const sync = useSyncStatus(), [open, setOpen] = useState(false), [check, setCheck] = useState(false)
   return (
     <header>
       <div className="me">
@@ -21,9 +22,10 @@ export default function Header() {
           </svg>
           <i className={sync.state} />
         </button>
-        <div className="clock" id="clock"><span>{dayLabel(now, tz)}</span>{hm(now, tz)}</div>
+        <button className="clock" id="clock" onClick={() => setCheck(true)} aria-label={`${dayLabel(now, tz)}, ${hm(now, tz)}. Open screen check`}><span>{dayLabel(now, tz)}</span>{hm(now, tz)}</button>
       </div>
       {open && <SyncPanel onClose={() => setOpen(false)} />}
+      {check && <ScreenCheck onClose={() => setCheck(false)} />}
     </header>
   )
 }
