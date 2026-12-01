@@ -46,8 +46,7 @@ main{position:relative;min-height:0}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 .view>*+*{margin-top:12px}
 h2{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
-h2 em{font:italic 400 30px var(--accent-serif);letter-spacing:0;color:var(--sand)}
-.lbl{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.lbl{font-size:13px;font-weight:600;color:var(--mute)}
 .tile{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 
 /* Today: hero status */
@@ -58,12 +57,12 @@ h2 em{font:italic 400 30px var(--accent-serif);letter-spacing:0;color:var(--sand
 .chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:6px 11px;border-radius:99px;background:rgba(0,0,0,.28);backdrop-filter:blur(8px);border:1px solid var(--line)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 var(--mint);animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 7px transparent}}
-.status h1{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.02;margin:56px 0 16px;max-width:15ch;text-wrap:balance}
-.status h1 em{font:italic 400 40px/1 var(--accent-serif);letter-spacing:0;color:var(--sand)}
+.arh{font:700 44px/1.35 var(--ar);color:var(--sand);direction:rtl;text-align:right;margin:44px 0 4px;text-wrap:balance}
+.status h1{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0 0 16px;text-wrap:balance}
 .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .cd div{background:rgba(0,0,0,.3);border-radius:16px;padding:10px 0 8px;text-align:center}
 .cd b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.cd span{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.cd span{font-size:11.5px;font-weight:500;color:var(--mute)}
 .status p.nx{font-size:12.5px;color:#cfd8d5;margin-top:10px}
 
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -82,7 +81,7 @@ h2 em{font:italic 400 30px var(--accent-serif);letter-spacing:0;color:var(--sand
 
 .fl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:16px 18px}
 .fl+.fl{border-top:1px solid var(--line)}
-.fl .no{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.06em}
+.fl .no{font-size:12px;font-weight:700;color:var(--mute)}
 .fl .ap{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .fl .tm{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .fl .mid{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--faint);font-size:11px}
@@ -130,7 +129,7 @@ h2 em{font:italic 400 30px var(--accent-serif);letter-spacing:0;color:var(--sand
 .steps button.ok{background:var(--sand)}
 .steps button.cur{background:var(--ink)}
 .stepcard{border-radius:32px;padding:22px 20px;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line)}
-.stepcard .n{font-size:12px;font-weight:700;color:var(--sand);letter-spacing:.08em;text-transform:uppercase}
+.stepcard .n{font-size:13px;font-weight:700;color:var(--sand);display:flex;gap:8px;align-items:center}
 .stepcard h3{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:6px 0 4px}
 .stepcard .s{color:var(--mute);font-size:13.5px}
 .stepcard ul{margin:14px 0 4px;padding:0;list-style:none;display:grid;gap:10px}
@@ -140,7 +139,7 @@ h2 em{font:italic 400 30px var(--accent-serif);letter-spacing:0;color:var(--sand
 .who.m{background:rgba(233,201,143,.15);color:var(--sand)}
 .who.g{background:rgba(143,227,207,.13);color:var(--mint)}
 .dua{border-radius:22px;padding:16px;background:rgba(233,201,143,.06);border:1px solid rgba(233,201,143,.16);margin-top:12px}
-.dua .w{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sand)}
+.dua .w{font-size:12.5px;font-weight:700;color:var(--sand)}
 .dua .a{font:400 23px/1.9 var(--ar);direction:rtl;text-align:right;margin-top:4px}
 .dua .t{font:italic 400 17px/1.4 var(--accent-serif);color:var(--sand);margin-top:4px}
 .dua .e{font-size:12.5px;color:var(--mute);margin-top:4px}
@@ -157,7 +156,7 @@ h2 em{font:italic 400 30px var(--accent-serif);letter-spacing:0;color:var(--sand
 .tap{all:unset;cursor:pointer;position:absolute;inset:15%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,var(--s2),var(--s1));box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);transition:transform .12s;-webkit-tap-highlight-color:transparent}
 .tap:active{transform:scale(.95)}
 .tap b{font-size:84px;font-weight:800;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
-.tap small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.tap small{font-size:13px;font-weight:600;color:var(--mute)}
 .tap span{font-size:13px;font-weight:600;color:var(--sand);margin-top:8px;text-align:center;padding:0 16px}
 .ctrl{display:flex;gap:8px}
 .msg{font-size:14px;color:var(--sand);min-height:21px;text-align:center}
@@ -182,6 +181,12 @@ h2 em{font:italic 400 30px var(--accent-serif);letter-spacing:0;color:var(--sand
 .tabs a.on{background:var(--s3);color:var(--ink)}
 .tabs a.on svg{color:var(--sand)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+@media (min-width:900px){
+  .app{max-width:1000px}
+  #v-today{display:grid;grid-template-columns:1.15fr .85fr;grid-auto-rows:max-content;gap:16px;align-content:start}
+  #v-today>*+*{margin-top:0}
+  #v-umrah,#v-count,#v-plan,#v-pack{padding-inline:calc((100% - 560px)/2)}
+}
 @media (prefers-reduced-motion:reduce){.glow i,.dot,.view{animation:none}}
 </style>
 
@@ -215,20 +220,20 @@ const FLIGHTS = [
   {no:'EY 632', from:'MED', fromN:'Madinah', to:'AUH', toN:'Abu Dhabi', dep:'2026-12-07T13:30:00+03:00', arr:'2026-12-07T16:55:00+04:00', dur:'2h 25m'},
 ];
 const MILESTONES = [
-  {t:'2026-12-01T20:35:00+04:00', phase:'Preparing in Abu Dhabi', h:'{when}, <em>Labbayk</em>', lbl:'until check-in opens for EY 601'},
-  {t:'2026-12-01T23:35:00+04:00', phase:'At the airport', h:'Ihram on. <em>Bismillah.</em>', lbl:'until EY 601 takes off for Jeddah'},
-  {t:'2026-12-02T01:50:00+03:00', phase:'In the air', h:'Crossing the <em>Miqat</em>', lbl:'until you land in Jeddah'},
-  {t:'2026-12-02T04:00:00+03:00', phase:'Road to Makkah', h:'The Ka‘bah is <em>waiting</em>', lbl:'until you reach Masjid al-Haram (approx.)'},
-  {t:'2026-12-05T08:00:00+03:00', phase:'In Makkah', h:'Guests of <em>Allah</em>', lbl:'until the train to Madinah (suggested)'},
-  {t:'2026-12-07T13:30:00+03:00', phase:'In Madinah', h:'The city of <em>light</em>', lbl:'until EY 632 leaves Madinah'},
-  {t:'2026-12-07T16:55:00+04:00', phase:'Flying home', h:'Carrying it <em>home</em>', lbl:'until you land in Abu Dhabi'},
+  {t:'2026-12-01T20:35:00+04:00', phase:'Preparing in Abu Dhabi', h:'{when} you fly to Jeddah', lbl:'until check-in opens for EY 601'},
+  {t:'2026-12-01T23:35:00+04:00', phase:'At the airport', h:'Ihram on. Bismillah.', lbl:'until EY 601 takes off for Jeddah'},
+  {t:'2026-12-02T01:50:00+03:00', phase:'In the air', h:'Crossing the Miqat', lbl:'until you land in Jeddah'},
+  {t:'2026-12-02T04:00:00+03:00', phase:'Road to Makkah', h:'The Ka‘bah is waiting', lbl:'until you reach Masjid al-Haram (approx.)'},
+  {t:'2026-12-05T08:00:00+03:00', phase:'In Makkah', h:'Guests of Allah in Makkah', lbl:'until the train to Madinah (suggested)'},
+  {t:'2026-12-07T13:30:00+03:00', phase:'In Madinah', h:'Peace in Madinah', lbl:'until EY 632 leaves Madinah'},
+  {t:'2026-12-07T16:55:00+04:00', phase:'Flying home', h:'Flying home', lbl:'until you land in Abu Dhabi'},
 ];
 // shortcut: typical temperatures for these dates (Weather25/AccuWeather climatology); the page sandbox cannot call a live weather API, so each day links to a live forecast.
 const LIVE = {auh:'https://www.timeanddate.com/weather/united-arab-emirates/abu-dhabi/ext', mk:'https://www.timeanddate.com/weather/saudi-arabia/makkah/ext', md:'https://www.timeanddate.com/weather/saudi-arabia/medina/ext'};
 const DAYS = [
   {d:'2026-12-01', title:'Intention', city:'Abu Dhabi', ar:'أبو ظبي', wx:[['auh','Abu Dhabi','☀︎',27,21]], ev:[
     ['Evening','Ghusl, trim nails, perfume','Before putting on Ihram.'],
-    ['20:35','Check-in opens · AUH','Passports and e-tickets ready.',1],
+    ['20:35','Check-in opens at AUH','Passports and e-tickets ready.',1],
     ['23:35','EY 601 → Jeddah','Pray 2 rak‘ah before boarding if it is not a disliked time.',1]]},
   {d:'2026-12-02', title:'Umrah night', city:'Makkah', ar:'مكة المكرمة', wx:[['mk','Makkah','⛅︎',30,22]], ev:[
     ['~01:00','Miqat announced on board','Say the niyyah, then the Talbiyah.',1],
@@ -237,8 +242,8 @@ const DAYS = [
     ['Fajr','Tawaf → 2 rak‘ah → Zamzam → Sa‘i','Use the Count tab.'],
     ['After','Halq / Taqsir','Umrah complete. Rest.',1]]},
   {d:'2026-12-03', title:'Ziyarat', city:'Makkah', ar:'مكة المكرمة', wx:[['mk','Makkah','☀︎',30,22]], ev:[
-    ['Morning','Jabal al-Nour · Jabal Thawr','Viewing from below is fine.'],
-    ['Midday','Arafat · Muzdalifah · Mina','Make du‘a at Jabal al-Rahmah.'],
+    ['Morning','Jabal al-Nour and Jabal Thawr','Viewing from below is fine.'],
+    ['Midday','Arafat, Muzdalifah and Mina','Make du‘a at Jabal al-Rahmah.'],
     ['Night','Nafl Tawaf together','Late night is calmer.']]},
   {d:'2026-12-04', title:'Jumu‘ah', city:'Makkah', ar:'مكة المكرمة', wx:[['mk','Makkah','☀︎',31,22]], ev:[
     ['Fajr','Pray in the Haram','Stay for the sunrise dhikr.'],
@@ -299,26 +304,27 @@ function today(){
     <div class="status">
       <svg class="k" viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c98f"/><stop offset="1" stop-color="#e9c98f" stop-opacity="0"/></linearGradient></defs><circle cx="80" cy="80" r="70" fill="none" stroke="url(#kg)" stroke-width=".8" stroke-dasharray="2 5"/><circle cx="80" cy="80" r="52" fill="none" stroke="url(#kg)" stroke-width=".8"/><rect x="58" y="56" width="44" height="48" rx="2" fill="#0b0f0e" stroke="#e9c98f" stroke-width=".8"/><rect x="58" y="66" width="44" height="6" fill="#e9c98f" opacity=".9"/></svg>
       <span class="chip"><span class="dot"></span><span id="phase"></span></span>
+      <p class="arh" lang="ar">لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ</p>
       <h1 id="hl"></h1>
       <div class="cd" id="cd">${['days','hrs','min','sec'].map(u=>`<div><b>00</b><span>${u}</span></div>`).join('')}</div>
       <p class="nx" id="nx"></p>
     </div>
     <div class="row2">
-      <div class="tile wxT"><p class="lbl">${esc(w[1])}</p><div class="big">${w[3]}°<small> / ${w[4]}°</small></div><p>${w[2]} Typical for ${dmy(id+'T12:00:00+03:00','Asia/Riyadh')} · <a href="${LIVE[w[0]]}" target="_blank" rel="noopener">Live</a></p></div>
+      <div class="tile wxT"><p class="lbl">${esc(w[1])}</p><div class="big">${w[3]}°<small> / ${w[4]}°</small></div><p>${w[2]} Typical for ${dmy(id+'T12:00:00+03:00','Asia/Riyadh')}<br><a href="${LIVE[w[0]]}" target="_blank" rel="noopener">Live forecast</a></p></div>
       <div class="quick">
-        <a class="qa" href="#count"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/></svg></span><span>Counter<small>Tawaf · Sa‘i</small></span></a>
+        <a class="qa" href="#count"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/></svg></span><span>Counter<small>Tawaf and Sa‘i</small></span></a>
         <a class="qa" href="#umrah"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 9l8-4 8 4v10H4z"/></svg></span><span>Rites<small>${store.get('rites',[]).length} of 6 done</small></span></a>
       </div>
     </div>
     <div class="tile flights">
       <div class="hd"><p class="lbl">Flights</p><span class="badge">Confirmed</span></div>
       ${FLIGHTS.map(f=>`<div class="fl ${new Date(f.arr)<n?'done':''}">
-        <div><p class="no">${f.no}</p><p class="ap">${f.from}</p><p class="tm">${hm(f.dep,tz(f.from))} · ${dmy(f.dep,tz(f.from))}</p></div>
-        <div class="mid"><svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7h116" stroke="currentColor" stroke-dasharray="3 4"/><circle cx="60" cy="7" r="3.5" fill="#e9c98f"/></svg>${f.dur}</div>
-        <div class="r"><p class="no">&nbsp;</p><p class="ap">${f.to}</p><p class="tm">${hm(f.arr,tz(f.to))}</p></div></div>`).join('')}
+        <div><p class="ap">${f.from}</p><p class="tm">${hm(f.dep,tz(f.from))}, ${dmy(f.dep,tz(f.from))}</p></div>
+        <div class="mid"><span class="no">${f.no}</span><svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7h116" stroke="currentColor" stroke-dasharray="3 4"/><circle cx="60" cy="7" r="3.5" fill="#e9c98f"/></svg>${f.dur}</div>
+        <div class="r"><p class="ap">${f.to}</p><p class="tm">${hm(f.arr,tz(f.to))}</p></div></div>`).join('')}
     </div>
     <div class="tile list">
-      <p class="lbl" style="margin-bottom:6px">Today · ${esc(d.title)}</p>
+      <p class="lbl" style="margin-bottom:6px">Today’s plan: ${esc(d.title)}</p>
       ${events(id).map(e=>`<div class="it ${e[3]?'key':''}"><time>${esc(e[0])}</time><div><b>${esc(e[1])}</b>${e[2]?`<p>${esc(e[2])}</p>`:''}</div><span></span></div>`).join('')}
     </div>`;
   tick();
@@ -329,10 +335,10 @@ function tick(){
   $('#clock').innerHTML = '<span>Makkah</span> ' + n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Riyadh'});
   if(!$('#hl')) return;
   const m = MILESTONES.find(x=>new Date(x.t)>n);
-  if(!m){ $('#phase').textContent='Home'; $('#hl').innerHTML='Umrah <em>mubarak</em>'; $('#cd').hidden=true; $('#nx').textContent='May Allah accept it and invite you back.'; return; }
+  if(!m){ $('#phase').textContent='Home'; $('#hl').innerHTML='Umrah mubarak'; $('#cd').hidden=true; $('#nx').textContent='May Allah accept it and invite you back.'; return; }
   const dd = (new Date(ymd(new Date(m.t),'Asia/Dubai')) - new Date(ymd(n,'Asia/Dubai')))/864e5;
   $('#phase').textContent = m.phase;
-  $('#hl').innerHTML = m.h.replace('{when}', dd<=0?'Tonight':dd===1?'Tomorrow night':'In '+dd+' days');
+  $('#hl').innerHTML = m.h.replace('{when}', dd<=0?'Tonight':dd===1?'Tomorrow night':'In '+dd+' days,');
   $('#nx').textContent = m.lbl;
   const s = Math.max(0,Math.floor((new Date(m.t)-n)/1000)), v=[s/86400|0, s%86400/3600|0, s%3600/60|0, s%60];
   [...$('#cd').children].forEach((c,i)=>c.firstChild.textContent=String(v[i]).padStart(2,'0'));
@@ -343,17 +349,17 @@ let step = store.get('step',0);
 function umrah(){
   const done = store.get('rites',[]), r = RITES[step], ok = done.includes(step);
   $('#v-umrah').innerHTML = `
-    <h2>Your Umrah, <em>step by step</em></h2>
+    <h2>Your Umrah, step by step</h2>
     <div class="steps">${RITES.map((x,i)=>`<button class="${i===step?'cur':done.includes(i)?'ok':''}" data-s="${i}" aria-label="Step ${i+1}: ${x.t}"></button>`).join('')}</div>
     <div class="stepcard">
-      <p class="n">Step ${step+1} of ${RITES.length}${ok?' · done ✓':''}</p>
+      <p class="n">Step ${step+1} of ${RITES.length}${ok?'<span class="badge" style="margin:0">Done</span>':''}</p>
       <h3>${r.t}</h3><p class="s">${r.s}</p>
       <ul>${r.li.map(x=>`<li><span>${x}</span></li>`).join('')}</ul>
       ${(r.d||[]).map(duaHTML).join('')}
     </div>
     <div class="nav2">
       <button class="btn ghost" id="prev" ${step===0?'disabled style="opacity:.4"':''}>Back</button>
-      <button class="btn ${ok?'ghost':'sand'}" id="mark">${ok?'Done ✓ · undo':'Mark as done'}</button>
+      <button class="btn ${ok?'ghost':'sand'}" id="mark">${ok?'Undo done':'Mark as done'}</button>
       <button class="btn ghost" id="next" ${step===5?'disabled style="opacity:.4"':''}>Next</button>
     </div>`;
   const go = i=>{ step=i; store.set('step',step); umrah(); $('#v-umrah').scrollTop=0; };
@@ -373,7 +379,7 @@ function count(){
     <div class="ring"><svg viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9c98f"/><stop offset="1" stop-color="#8fe3cf"/></linearGradient></defs>
       ${Array.from({length:7},(_,i)=>`<circle cx="100" cy="100" r="86" stroke="${i<n?'url(#rg)':'#233130'}" stroke-dasharray="${seg} ${C-seg}" stroke-dashoffset="${-i*C/7-GAP/2}"/>`).join('')}</svg>
       <button class="tap" id="tap" aria-label="Add one round"><small>${mode==='tawaf'?'Round':'Length'}</small><b>${n}</b><small>of 7</small>
-        <span>${n>=7?'Complete · Alhamdulillah':mode==='tawaf'?(n===0?'Start at the Black Stone':n<3?'Men: brisk walk':'Walk normally'):(n%2===0?'Safa → Marwah':'Marwah → Safa')}</span></button>
+        <span>${n>=7?'Complete. Alhamdulillah':mode==='tawaf'?(n===0?'Start at the Black Stone':n<3?'Men: brisk walk':'Walk normally'):(n%2===0?'Safa → Marwah':'Marwah → Safa')}</span></button>
     </div>
     <p class="msg">${n>=7?(mode==='tawaf'?'Now pray two rak‘ah and drink Zamzam.':'Sa‘i done. Next: halq or taqsir.'):'Tap the circle after each round.'}</p>
     <div class="ctrl"><button class="btn ghost" id="undo">Undo</button><button class="btn ghost" id="reset">Reset</button></div>
@@ -407,7 +413,7 @@ function plan(){
 function pack(){
   const items = store.get('pack',PACK), got = store.get('packed',[]).filter(x=>items.includes(x));
   $('#v-pack').innerHTML = `
-    <h2>Pack <em>light</em></h2>
+    <h2>Packing list</h2>
     <div class="prog"><div class="bar"><i style="width:${items.length?got.length/items.length*100:0}%"></i></div><span>${got.length}/${items.length}</span></div>
     <div class="tile" style="padding-block:6px">
       ${items.map((p,i)=>`<div class="chk"><label><input type="checkbox" id="pk${i}" data-t="${esc(p)}" ${got.includes(p)?'checked':''}><span>${esc(p)}</span></label><button class="del" data-i="${i}" aria-label="Delete ${esc(p)}">×</button></div>`).join('')}
