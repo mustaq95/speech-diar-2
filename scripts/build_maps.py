@@ -59,6 +59,14 @@ def place_cat(t: dict) -> str | None:
     return None
 
 
+def is_landmark(t: dict) -> bool:
+    """Named places pilgrims look for: Safa/Marwah (hills), Maqam Ibrahim, the Ka'bah, Rawdah, Green Dome, Zamzam points."""
+    return bool(t.get("tourism") == "attraction" or t.get("historic") or t.get("landmark") == "1"
+                or t.get("natural") in ("spring", "peak") or t.get("man_made") in ("dome", "water_well")
+                or (t.get("place") == "square" and t.get("religion") == "muslim")
+                or (t.get("amenity") == "place_of_worship" and t.get("building") == "religious"))
+
+
 def fetch(city: str, w: float, s: float, e: float, n: float, depth: int = 0) -> list[str]:
     """Download one tile (cached on disk); split it in four if the API says it holds too many nodes."""
     os.makedirs(CACHE, exist_ok=True)
@@ -116,7 +124,8 @@ def build(city: str, cfg: dict) -> dict:
         if key in seen_places:
             return
         seen_places.add(key)
-        info = {k: v for k, v in (("cuisine", tags.get("cuisine")), ("hours", tags.get("opening_hours")),
+        cuisine = ", ".join(c.strip().replace("_", " ").capitalize() for c in tags["cuisine"].split(";")) if tags.get("cuisine") else None
+        info = {k: v for k, v in (("cuisine", cuisine), ("hours", tags.get("opening_hours")),
                                   ("phone", tags.get("phone") or tags.get("contact:phone")), ("brand", tags.get("brand")),
                                   ("level", tags.get("level"))) if v}
         f = {"k": "place", "cat": cat, "p": [r5(lon), r5(lat)]}
@@ -153,6 +162,8 @@ def build(city: str, cfg: dict) -> dict:
             feats.append({"k": "path", "l": ring})
         elif t.get("railway") in ("rail", "light_rail", "subway", "monorail"):
             feats.append({"k": "rail", "l": ring})
+        if name and is_landmark(t):  # Ka'bah, Maqam Ibrahim, Rawdah, Green Dome: shapes that are also landmarks
+            feats.append({"k": "poi", "name": name, "p": [r5(sum(c[0] for c in coords) / len(coords)), r5(sum(c[1] for c in coords) / len(coords))]})
         cat = place_cat(t)
         if cat and (name or cat in ("toilet", "wudu", "atm", "parking")):
             lon = sum(c[0] for c in coords) / len(coords)
@@ -180,7 +191,7 @@ def build(city: str, cfg: dict) -> dict:
         elif name and GATE_RE.search(name):
             if not MALL_RE.search(name):  # mosque gates only, not shopping-centre doors
                 feats.append({"k": "gate", "name": name, "ref": ", ".join(re.findall(r"\d+", name)), "p": [r5(lon), r5(lat)]})
-        elif name and (t.get("tourism") == "attraction" or t.get("historic") or t.get("natural") == "spring"):
+        elif name and is_landmark(t):
             feats.append({"k": "poi", "name": name, "p": [r5(lon), r5(lat)]})
 
     order = {"park": 0, "water": 0, "courtyard": 1, "building": 2, "mosque": 3, "rail": 4, "road": 5, "path": 6}
