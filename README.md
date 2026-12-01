@@ -8,4 +8,6 @@ A personal Umrah companion for Mustaq & Ghuncha (1 to 7 December 2026). It is a 
 - Tap counter for the 7 rounds of Tawaf and Sa'i
 - Day-by-day plan for Abu Dhabi, Makkah and Madinah, plus a packing checklist
 
+GitHub Pages serves `docs/` (run `./build-pages.sh` after editing `app.html` or `basit.html`).
+
 Add `?now=2026-12-02T05:00:00%2B03:00` to the URL to preview any moment of the trip.
