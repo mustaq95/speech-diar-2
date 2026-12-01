@@ -1,0 +1,74 @@
+// Browser smoke test: node web/e2e/smoke.cjs <base-url> [shots-dir]
+// Drives every tab at phone and desktop size and fails on any console error or broken behaviour.
+const { chromium } = require('playwright')
+const base = process.argv[2] || 'http://127.0.0.1:4173/'
+const shots = process.argv[3]
+const failures = []
+const check = (ok, msg) => { if (!ok) failures.push(msg) }
+
+;(async () => {
+  const px = process.env.HTTPS_PROXY || process.env.https_proxy
+  const remote = /^https:/.test(base)
+  const browser = await chromium.launch(remote && px ? { proxy: { server: px }, args: ['--ignore-certificate-errors'] } : {})
+  for (const [name, viewport] of [['phone', { width: 375, height: 812 }], ['desktop', { width: 1280, height: 820 }]]) {
+    const page = await browser.newPage({ viewport, ignoreHTTPSErrors: true })
+    const errors = []
+    page.on('pageerror', e => errors.push(e.message))
+    page.on('console', m => { if (m.type() === 'error' && !/api\/weather/.test(m.text())) errors.push(m.text()) })
+    const at = (q, hash) => `${base}?now=${encodeURIComponent(q)}#/${hash}`
+    const snap = async v => shots && page.screenshot({ path: `${shots}/${name}-${v}.png` })
+
+    // Today, 20:40 in Abu Dhabi on 1 Dec: check-in is "Now", the flight is next.
+    await page.goto(at('2026-12-01T20:40:00+04:00', 'today'), { waitUntil: 'networkidle' })
+    await page.waitForSelector('#v-today .status')
+    check((await page.textContent('#clock')).includes('Abu Dhabi, Tue 1 Dec'), `${name}: header clock`)
+    check(/Ihram on/.test(await page.textContent('#v-today h1')), `${name}: today headline`)
+    const st = await page.$$eval('#v-today .it .st', els => els.map(e => e.textContent))
+    check(st.join('|') === 'Done|Now|In 2h 55m', `${name}: live plan states were ${st.join('|')}`)
+    const s1 = await page.textContent('#v-today .cd'); await page.waitForTimeout(1200)
+    check(s1 !== await page.textContent('#v-today .cd'), `${name}: countdown not ticking`)
+    await snap('today')
+
+    // Midnight rollover in Makkah.
+    await page.goto(at('2026-12-02T23:59:58+03:00', 'today'), { waitUntil: 'networkidle' })
+    await page.waitForTimeout(3500)
+    check((await page.textContent('#clock')).includes('Thu 3 Dec'), `${name}: clock did not roll over`)
+    check(/Ziyarat/.test(await page.textContent('#v-today')), `${name}: today plan did not roll over`)
+
+    // Umrah: Next without marking done, then mark and undo.
+    await page.click('.tabs a[href="#/umrah"]')
+    await page.click('text=Next')
+    check(/Step 2 of 6/.test(await page.textContent('.stepcard')), `${name}: Next did not move on`)
+    await page.click('text=Mark as done'); check(/Done/.test(await page.textContent('.stepcard .n')), `${name}: mark done`)
+    await page.click('text=Undo done'); await snap('umrah')
+
+    // Count: caps at 7.
+    await page.click('.tabs a[href="#/count"]')
+    for (let i = 0; i < 8; i++) await page.click('.tap')
+    check((await page.textContent('.tap b')) === '7', `${name}: counter did not stop at 7`)
+    await snap('count')
+
+    // Plan: add and delete an item on Friday.
+    await page.click('.tabs a[href="#/plan"]')
+    await page.click('.days button:nth-child(4)')
+    const n0 = await page.locator('#v-plan .it').count()
+    await page.fill('input[placeholder="Add to this day"]', 'Smoke test item'); await page.click('#v-plan form button')
+    check(await page.locator('#v-plan .it').count() === n0 + 1, `${name}: add plan item`)
+    await page.click('#v-plan .del >> nth=-1')
+    check(await page.locator('#v-plan .it').count() === n0, `${name}: delete plan item`)
+    await snap('plan')
+
+    // Pack: tick survives reload.
+    await page.click('.tabs a[href="#/pack"]')
+    await page.check('#pk0'); await page.reload(); await page.waitForSelector('#pk0')
+    check(await page.isChecked('#pk0'), `${name}: pack tick lost on reload`)
+    await snap('pack')
+
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: page scrolls sideways`)
+    check(errors.length === 0, `${name}: console errors: ${errors.join(' / ')}`)
+    await page.close()
+  }
+  await browser.close()
+  if (failures.length) { console.error('FAIL\n- ' + failures.join('\n- ')); process.exit(1) }
+  console.log('PASS: all browser checks')
+})()
