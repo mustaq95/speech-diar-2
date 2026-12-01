@@ -1,12 +1,14 @@
 // Map screen: node web/e2e/map.cjs <base-url> [shots-dir]
-// Opens the map from the header, draws it, switches cities, zooms, shows GPS, drops a meeting point,
-// searches and filters places, and centres on a picked place. Works offline (no tiles).
+// Opens the map from the header; checks the full-bleed map, the bottom sheet (peek/half/full), Locate me, Find nearby
+// (Toilets sorted by distance with walk times, only toilets drawn), the place card and meeting point (from a place and
+// picked on the map), gate search by number, Madinah, label collisions and the location-off toast. Works offline (no tiles).
 const pw = require('playwright')
 const engine = pw[process.env.BROWSER || 'chromium'] // BROWSER=webkit runs Safari's engine
 const { devices } = pw
 const base = (process.argv[2] || 'http://127.0.0.1:4173/').replace(/\/$/, '')
 const shots = process.argv[3]
 const fail = m => { console.error('FAIL: ' + m); process.exit(1) }
+const TOP = 66 // bottom of the search pill inside the map (Map.tsx)
 
 ;(async () => {
   const px = process.env.HTTPS_PROXY || process.env.https_proxy
@@ -22,100 +24,180 @@ const fail = m => { console.error('FAIL: ' + m); process.exit(1) }
   })
   const page = await context.newPage()
   const errors = []; page.on('pageerror', e => errors.push(e.message))
-  const transform = () => page.getAttribute('.map-g', 'transform')
-  const scale = async () => +(await transform()).match(/scale\(([\d.e-]+)\)/)[1]
+  const shot = async name => { if (shots) await page.screenshot({ path: `${shots}/map-${name}.png` }) }
+  const settle = (ms = 900) => page.waitForTimeout(ms) // fly (480 ms) + sheet (380 ms) + labels (120 ms after the map stops)
+  const snap = () => page.getAttribute('.msheet', 'data-snap')
+  const sheetTop = () => page.evaluate(() => +document.querySelector('.msheet').style.transform.match(/,\s*(-?[\d.]+)px/)[1]) // the snap's resting offset (transitions run late in headless WebKit)
+  const handle = async () => { const b = await page.locator('.sh-handle').boundingBox(); await page.mouse.click(b.x + 30, b.y + 6); await settle(650) } // the strip above the title
+  const noOverlaps = async where => {
+    const bad = await page.evaluate(() => {
+      const boxes = [...document.querySelectorAll('.mapsvg .lab, .mapsvg .gbadge')].map(e => [e.textContent, e.getBoundingClientRect()]).filter(([, b]) => b.width)
+      const out = []
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        const [ta, a] = boxes[i], [tb, b] = boxes[j]
+        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push(`${ta} / ${tb}`)
+      }
+      return { n: boxes.length, out }
+    })
+    if (bad.out.length) fail(`${where}: labels overlap: ${bad.out.join(', ')}`)
+    return bad.n
+  }
+  const centred = sel => page.evaluate(([sel, TOP]) => { // in the middle of the free map: below the search pill, above the sheet
+    const m = document.querySelector('.map').getBoundingClientRect(), p = document.querySelector(sel).getBoundingClientRect(), s = document.querySelector('.msheet').getBoundingClientRect()
+    return { dx: Math.round(Math.abs((p.left + p.right) / 2 - (m.left + m.right) / 2)), dy: Math.round(Math.abs((p.top + p.bottom) / 2 - (m.top + TOP + s.top) / 2)) }
+  }, [sel, TOP])
+  const metres = t => { const m = t.match(/^(\d+(?:\.\d+)?) (m|km)/); return m ? +m[1] * (m[2] === 'km' ? 1000 : 1) : NaN }
 
   // 3 Dec: they are in Makkah, so the map opens on Makkah.
   await page.goto(base + '/?now=' + encodeURIComponent('2026-12-03T10:00:00+03:00') + '#/today', { waitUntil: 'networkidle' })
   await page.click('header a[aria-label="Map"]')
-  await page.waitForSelector('#v-map .mapsvg .areas path')
+  await page.waitForSelector('#v-map .mapsvg .base path')
   if (!/#\/map$/.test(page.url())) fail('header button did not open #/map')
   if (!(await page.getAttribute('header a[aria-label="Map"]', 'class')).includes('on')) fail('map button not marked active')
   if (await page.locator('.tabs a', { hasText: 'Map' }).count()) fail('Map must not be a tab')
-  const counts = await page.evaluate(() => ['.areas path', '.lines path', '.gate', '.poi'].map(s => document.querySelectorAll('.mapsvg ' + s).length))
-  if (counts.some(n => !n)) fail('map features missing: ' + counts)
   if (!/Makkah/.test(await page.getAttribute('.mapsvg', 'aria-label'))) fail('did not open on Makkah')
-  if (!/OpenStreetMap contributors/.test(await page.textContent('.map-attr'))) fail('attribution missing')
-  if (await page.isVisible('text=Sample map — the full map is being prepared.')) fail('still showing the sample map, not the real OpenStreetMap data')
-  if ((await page.locator('.mapsvg path, .mapsvg polygon, .mapsvg polyline').count()) < 200) fail('real map has too few shapes')
+  await settle()
 
-  // Zoom buttons change the transform; Fit zooms out to the whole map.
-  const s0 = await scale()
-  await page.click('button[aria-label="Zoom in"]'); const s1 = await scale()
-  await page.click('button[aria-label="Zoom out"]'); await page.click('button[aria-label="Zoom out"]'); const s2 = await scale()
-  if (!(s1 > s0 && s2 < s1 && s2 < s0)) fail(`zoom buttons: ${s0} → ${s1} → ${s2}`)
-  await page.click('button[aria-label="Show the whole map"]'); if (!((await scale()) < s0)) fail('Fit did not show the whole map')
+  // Full bleed: edge to edge, from the header to the view's bottom padding (the tab bar), no card, nothing else in the view.
+  const fill = await page.evaluate(() => {
+    const v = document.querySelector('#v-map'), m = document.querySelector('.map'), r = m.getBoundingClientRect(), vr = v.getBoundingClientRect(), cs = getComputedStyle(m)
+    return { left: r.left, right: r.right, w: innerWidth, top: r.top - vr.top, h: Math.round(r.height), content: Math.round(v.clientHeight - parseFloat(getComputedStyle(v).paddingBottom)), radius: cs.borderTopLeftRadius, border: cs.borderTopWidth, kids: v.children.length }
+  })
+  if (fill.left !== 0 || fill.right !== fill.w || fill.top !== 0 || Math.abs(fill.h - fill.content) > 1 || fill.radius !== '0px' || fill.border !== '0px' || fill.kids !== 1) fail('map does not fill the view: ' + JSON.stringify(fill))
+  if (!/OpenStreetMap contributors/.test(await page.textContent('.attr'))) fail('attribution missing')
+  // Default view: the Haram, with the Ka'bah in the free map; one search pill on top; no zoom buttons on touch.
+  if (!(await page.isVisible('.mpill input[placeholder="Search gates, places, landmarks"]'))) fail('search pill missing')
+  if (await page.isVisible('button[aria-label="Zoom in"]')) fail('zoom buttons shown on a touch screen')
+  const k = await page.evaluate(TOP => { const b = document.querySelector('.mapsvg .kaaba').getBoundingClientRect(), m = document.querySelector('.map').getBoundingClientRect(), s = document.querySelector('.msheet').getBoundingClientRect(); return b.top > m.top + TOP && b.bottom < s.top && b.left > 0 && b.right < innerWidth }, TOP)
+  if (!k) fail("Ka'bah not in view by default")
+  if (await page.locator('.mapsvg .mk').count()) fail('places drawn with nothing chosen')
+  if (!(await page.locator('.mapsvg .lab', { hasText: "Ka'bah" }).count())) fail("Ka'bah not labelled")
+  await noOverlaps('default view')
+  if ((await snap()) !== 'peek') fail('sheet does not start at peek')
+  const peekText = await page.evaluate(() => { const s = document.querySelector('.msheet').getBoundingClientRect(), t = document.querySelector('.tabs').getBoundingClientRect(), n = [...document.querySelectorAll('.near button')][1].getBoundingClientRect(); return { nearBottom: n.bottom, tabsTop: t.top, sheetTop: s.top } })
+  if (peekText.nearBottom > peekText.tabsTop) fail('Find nearby hidden under the tab bar at peek: ' + JSON.stringify(peekText))
+  await shot('default')
 
-  // Madinah and back.
-  await page.click('.seg.city button:has-text("Madinah")')
+  // Sheet: the handle steps peek → half → full → peek; a drag snaps.
+  const tops = [await sheetTop()]
+  for (const want of ['half', 'full', 'peek']) { await handle(); if ((await snap()) !== want) fail(`handle tap: expected ${want}, got ${await snap()}`); tops.push(await sheetTop()) }
+  if (!(tops[1] < tops[0] && tops[2] < tops[1] && tops[3] === tops[0])) fail('sheet heights: ' + tops)
+  const g = await page.locator('.sh-grab').boundingBox()
+  await page.mouse.move(g.x + 40, g.y + 8); await page.mouse.down(); await page.mouse.move(g.x + 40, g.y - 60, { steps: 6 }); await page.mouse.move(g.x + 40, g.y - 160, { steps: 6 }); await page.mouse.up()
+  await settle(500)
+  if ((await snap()) === 'peek') fail('dragging the sheet up did not snap it open')
+  await handle(); while ((await snap()) !== 'peek') await handle()
+
+  // Locate me: blue dot, button filled while following.
+  await page.click('button[aria-label="Locate me"]')
+  await page.waitForSelector('.mapsvg .mydot'); await settle()
+  if ((await page.getAttribute('button[aria-label="Locate me"]', 'aria-pressed')) !== 'true') fail('Locate me not shown as following')
+  if (!(await page.locator('.mapsvg .acc').count())) fail('no accuracy halo')
+
+  // Find nearby › Toilets: count in the title, nearest first with walk times, only toilets on the map.
+  await page.click('.near button:has-text("Toilets")'); await settle()
+  if (!/^Toilets · 47$/.test((await page.textContent('.sh-h h2')).trim())) fail('results title: ' + (await page.textContent('.sh-h h2')))
+  if ((await snap()) !== 'half') fail('results did not open the sheet to half')
+  const meta = await page.$$eval('.rrow small', els => els.map(e => e.textContent))
+  if (meta.length < 20) fail('too few toilets listed: ' + meta.length)
+  if (!meta.every(t => /^\d+(\.\d)? k?m (N|NE|E|SE|S|SW|W|NW) · \d+ min walk/.test(t))) fail('row without distance, direction and walk time: ' + meta.find(t => !/min walk/.test(t)))
+  const ds = meta.map(metres)
+  if (ds.some((d, i) => i && d < ds[i - 1])) fail('toilets not sorted by distance: ' + ds.slice(0, 10))
+  const cats = await page.$$eval('.mapsvg .dyn [data-cat]', els => [...new Set(els.map(e => e.dataset.cat))])
+  if (cats.join() !== 'toilet') fail('markers other than toilets drawn: ' + cats)
+  await noOverlaps('toilets')
+  await shot('toilets')
+
+  // Tap a result: the map flies there, the card offers it as the meeting point.
+  const first = (await page.textContent('.rrow >> nth=0 >> b')).trim()
+  await page.click('.rrow >> nth=0'); await settle()
+  if (!(await page.isVisible('.card'))) fail('place card missing')
+  if ((await page.textContent('.sh-h h2')).trim() !== first) fail('card title is not the picked place')
+  const c1 = await centred('.mapsvg .mk.sel .pdot')
+  if (c1.dx > 4 || c1.dy > 4) fail('picked place not centred in the free map: ' + JSON.stringify(c1))
+  await noOverlaps('picked place')
+  await shot('place')
+  await page.click('.card button:has-text("Set as meeting point")'); await settle()
+  if (!(await page.isVisible('.two'))) fail('You two not shown after setting the meeting point')
+  if ((await page.inputValue('.mname')) !== first) fail('meeting point not set from the place')
+  if (!(await page.locator('.mapsvg .meet').count())) fail('meeting pin not drawn')
+  if (!/\d+ k?m [NESW]{1,2} · \d+ min walk/.test(await page.textContent('.two'))) fail('meeting point distance missing')
+  if (!/Not sharing yet/.test(await page.textContent('.two')) || !/Sharing needs sync \(not set up yet\)/.test(await page.textContent('.two'))) fail('You two: partner and sharing rows')
+  await shot('you-two')
+
+  // Move: crosshair, pan the map, Set here.
+  const meet0 = await page.evaluate(() => JSON.parse(localStorage.getItem('up.meet')))
+  await page.click('.two .pill:has-text("Move")'); await settle(500)
+  if (!(await page.isVisible('.crosshair svg')) || (await snap()) !== 'peek') fail('Move did not start picking on the map')
+  const m = await page.locator('.mapsvg').boundingBox()
+  await page.mouse.move(m.x + m.width / 2, m.y + 150); await page.mouse.down(); await page.mouse.move(m.x + m.width / 2 - 70, m.y + 200, { steps: 8 }); await page.mouse.up()
+  await shot('pick')
+  await page.click('.pick button:has-text("Set here")'); await settle()
+  const meet1 = await page.evaluate(() => JSON.parse(localStorage.getItem('up.meet')))
+  if (!meet1 || (meet1.lat === meet0.lat && meet1.lon === meet0.lon)) fail('Set here did not move the meeting point')
+  // Clear, then Set › Pick on map › Set here.
+  await page.click('.two .pill:has-text("Clear")')
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem('up.meet')))) fail('meeting point not cleared')
+  await page.click('.two .pill:has-text("Set")')
+  await page.click('.meetmenu button:has-text("Pick on map")'); await settle(500)
+  await page.click('.pick button:has-text("Set here")'); await settle()
+  if ((await page.inputValue('.mname')) !== 'Meeting point') fail('picked meeting point not set')
+
+  // Search by gate number: "79" → King Fahd gate, and tapping flies there.
+  await page.fill('.mpill input', '79'); await settle(500)
+  if (!/^Gate 79 · King Fahd/.test((await page.textContent('.rrow >> nth=0 >> b')).trim())) fail('search 79: ' + (await page.textContent('.rrow >> nth=0')))
+  if ((await page.locator('.rrow', { hasText: /Gate \d*79\d* ·|Gate \d*79\d*$/ }).count()) !== 1) fail('"79" matched other gate numbers')
+  await page.click('.rrow >> nth=0'); await settle()
+  if ((await page.textContent('.mapsvg .gt.sel .gbadge text')) !== '79') fail('gate 79 not highlighted')
+  const c2 = await centred('.mapsvg .gt.sel .gbadge rect')
+  if (c2.dx > 4 || c2.dy > 4) fail('gate 79 not centred: ' + JSON.stringify(c2))
+  await noOverlaps('gate 79')
+  await page.click('.card button:has-text("Back to list")')
+  if (!(await page.isVisible('.rrow'))) fail('Back to list')
+  for (const [q, want] of [['safa', 'As Safa'], ['zamzam', 'Zamzam filling point'], ['king abdul aziz', 'Gate 1 · King Abdul Aziz']]) {
+    await page.fill('.mpill input', q); await settle(400)
+    if ((await page.textContent('.rrow >> nth=0 >> b')).trim() !== want) fail(`search ${q}: ${await page.textContent('.rrow >> nth=0 >> b')}`)
+  }
+  await page.fill('.mpill input', 'zzqx'); await settle(400)
+  if (!(await page.isVisible('text=Nothing found. Try a gate number, a place or a landmark.'))) fail('no-results message')
+  await page.click('button[aria-label="Clear search"]'); await settle(500)
+  if ((await snap()) !== 'peek' || !(await page.isVisible('.near'))) fail('clearing the search did not go back')
+
+  // Madinah: the Prophet's Mosque with the Rawdah.
+  await page.click('.sh-h .swap'); await settle(1200)
   await page.waitForFunction(() => /Madinah/.test(document.querySelector('.mapsvg')?.getAttribute('aria-label')))
-  if (!(await page.locator('.mapsvg .poi text', { hasText: /Rawda/i }).count())) fail('Madinah map has no Rawdah')
-  await page.click('.seg.city button:has-text("Makkah")')
-  await page.waitForFunction(() => /Makkah/.test(document.querySelector('.mapsvg')?.getAttribute('aria-label')))
-
-  // My location.
-  await page.click('button:has-text("Show my location")')
-  await page.waitForSelector('.mapsvg .mydot')
-  await page.waitForSelector('button:has-text("Center on me")')
-
-  // Meeting point: tap the map, then the distance card shows it.
-  await page.click('button:has-text("Set meeting point")')
-  const box = await page.locator('.mapsvg').boundingBox()
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2 + 30)
-  await page.waitForSelector('.mapsvg .meet')
-  const dist = await page.textContent('.map-dist')
-  if (!/Meeting point/.test(dist) || !/\d+ m [NESW]{1,2}/.test(dist)) fail('distance card: ' + dist)
-  shots && await page.screenshot({ path: `${shots}/map-meet.png` })
-
-  // Search places, by English and Arabic name.
-  await page.fill('.map-search input', 'baik')
-  await page.waitForFunction(() => document.querySelectorAll('.prow').length >= 2)
-  if (!/Al ?baik/i.test(await page.textContent('.prow'))) fail('search for "baik"')
-  if (!(await page.locator('.mapsvg .places .place').count())) fail('matching place not drawn on the map')
-  await page.fill('.map-search input', 'صيدلية')
-  await page.waitForFunction(() => document.querySelectorAll('.prow').length >= 1) // Arabic name search
-  await page.fill('.map-search input', 'zzqx')
-  await page.waitForSelector('text=No places match. Try another word or category.')
+  await settle()
+  if (!(await page.locator('.mapsvg .lab', { hasText: 'Rawdah' }).count())) fail('Madinah map shows no Rawdah')
+  if ((await page.textContent('.sh-h h2')).trim() !== 'Madinah') fail('sheet title not Madinah')
+  await noOverlaps('Madinah')
+  await shot('madinah')
+  await page.fill('.mpill input', 'rawdah'); await settle(400)
+  if ((await page.textContent('.rrow >> nth=0 >> b')).trim() !== 'Rawdah') fail('search rawdah')
   await page.click('button[aria-label="Clear search"]')
 
-  // Category chips: one, two, then All.
-  await page.click('.chips button:has-text("Pharmacy")')
-  await page.waitForFunction(() => document.querySelectorAll('.prow').length >= 10)
-  const pharm = await page.locator('.prow').count()
-  if ((await page.getAttribute('.chips button:has-text("Pharmacy")', 'aria-pressed')) !== 'true') fail('chip not pressed')
-  await page.click('.chips button:has-text("Hotels")')
-  await page.waitForFunction(n => document.querySelectorAll('.prow').length > n, pharm)
-  await page.click('.chips button:has-text("All")')
-  const all = await page.locator('.prow').count()
-  if (all < 15) fail('All did not clear the filter: ' + all)
-
-  // Pick a result: the map centres on it and offers it as the meeting point.
-  await page.fill('.map-search input', 'starbucks')
-  await page.waitForFunction(() => document.querySelectorAll('.prow').length >= 1)
-  await page.click('.prow >> nth=0')
-  await page.waitForSelector('.mapsvg .place.sel'); await page.waitForTimeout(700)
-  const spot = await page.evaluate(() => { // horizontally centred, in the free space between the search bar and the place card
-    const s = document.querySelector('.mapsvg').getBoundingClientRect(), p = document.querySelector('.mapsvg .place.sel circle:not(.ring)').getBoundingClientRect()
-    const top = document.querySelector('.map-top').getBoundingClientRect().bottom, bot = document.querySelector('.map-bot').getBoundingClientRect().top
-    return { dx: Math.abs(p.x + p.width / 2 - (s.x + s.width / 2)), dy: Math.abs(p.y + p.height / 2 - (top + bot) / 2), free: bot - top }
-  })
-  if (spot.dx > 4 || spot.dy > 4 || spot.free < 40) fail('picked place not centred in view: ' + JSON.stringify(spot))
-  if (!(await page.isVisible('.map-card >> text=Starbucks'))) fail('place card missing')
-  shots && await page.screenshot({ path: `${shots}/map-place.png` })
-  await page.click('.map-card button:has-text("Set as meeting point")')
-  if ((await page.inputValue('#meetlabel')) !== 'Starbucks') fail('place not set as meeting point')
-
-  // Who am I, kept on this phone.
-  await page.click('button:has-text("I\'m Ghuncha")')
-  if ((await page.evaluate(() => localStorage.getItem('up.me'))) !== '"g"') fail('who am I not saved')
-
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail('sideways scroll')
-  const tiny = await page.evaluate(() => [...document.querySelectorAll('#v-map button, #v-map a')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.height < 40 || b.width < 40) }).map(e => e.textContent.trim().slice(0, 20)))
-  if (tiny.length) fail('tap targets under 40px: ' + tiny)
+  const tiny = await page.evaluate(() => [...document.querySelectorAll('#v-map button, #v-map a')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.height < 44 || b.width < 44) }).map(e => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 20)))
+  if (tiny.length) fail('tap targets under 44px: ' + tiny)
+  const small = await page.evaluate(() => [...document.querySelectorAll('#v-map *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.getBoundingClientRect().width && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.textContent.slice(0, 20)))
+  if (small.length) fail('text under 12px: ' + small)
 
   // Leaving the screen stops GPS.
   await page.click('.tabs a:has-text("Today")'); await page.waitForSelector('#v-today')
   if (!(await page.evaluate(() => window.__cleared))) fail('GPS still watched after leaving the map')
+
+  // Location off: a short toast with the steps behind "How to fix".
+  const ctx2 = await browser.newContext({ ...iphone, ignoreHTTPSErrors: true })
+  await ctx2.addInitScript(() => { navigator.geolocation.watchPosition = (ok, err) => { setTimeout(() => err({ code: 1, PERMISSION_DENIED: 1, message: 'denied' }), 50); return 1 } })
+  const p2 = await ctx2.newPage(); p2.on('pageerror', e => errors.push(e.message))
+  await p2.goto(base + '/#/map', { waitUntil: 'networkidle' }); await p2.waitForSelector('.mapsvg')
+  await p2.click('button[aria-label="Locate me"]')
+  await p2.waitForSelector('.toast >> text=Location is off for this app')
+  await p2.click('.toast button:has-text("How to fix")')
+  if (!/Location Services › Safari Websites → While Using the App/.test(await p2.textContent('.toast ol'))) fail('How to fix steps')
+  if (shots) await p2.screenshot({ path: `${shots}/map-location-off.png` })
+  await p2.click('.toast button[aria-label="Dismiss"]')
+  if (await p2.isVisible('.toast')) fail('toast not dismissed')
+
   if (errors.length) fail('page errors: ' + errors.join(' / '))
-  await browser.close(); console.log('PASS: Map (header button, draw, cities, zoom, GPS, meeting point, search, filters, pick place)')
+  await browser.close(); console.log('PASS: Map (full bleed, sheet, Locate me, Find nearby, place card, meeting point, gate search, Madinah, labels, location off)')
 })()
