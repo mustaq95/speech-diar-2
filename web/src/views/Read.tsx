@@ -33,6 +33,7 @@ export default function Read() {
   const [bookId, setBookId] = useStored('read.book', BOOKS[0].id)
   const book = BOOKS.find(b => b.id === bookId) ?? BOOKS[0]
   const [page, setPage] = useStored('read.page.' + book.id, 1)
+  const shownBook = useRef(book.id)
   const [zoom, setZoom] = useStored('read.zoom', 0)
   const [query, setQuery] = useState('')
   const q = useDeferredValue(query.trim())
@@ -66,8 +67,11 @@ export default function Read() {
   // Continuous scroll: every page gets a placeholder of the right height; PageCanvas draws only those near the screen.
   const searching = q.length >= 2
   const [width, setWidth] = useState(0)
-  const [aspect, setAspect] = useState(1.414) // A5; replaced by the real page shape once the book opens
-  useEffect(() => { doc?.getPage(1).then(p => { const v = p.getViewport({ scale: 1 }); setAspect(v.height / v.width) }) }, [doc])
+  const [aspect, setAspect] = useState(0) // the real page shape; no pages are laid out until it is known
+  useEffect(() => { setAspect(0); doc?.getPage(1).then(p => { const v = p.getViewport({ scale: 1 }); setAspect(v.height / v.width) }) }, [doc])
+  const want = useRef(page) // the page to show; scroll events only update it once we have scrolled there
+  if (shownBook.current !== book.id) { shownBook.current = book.id; want.current = page } // another book: its own page
+  const restoring = useRef(false)
   useEffect(() => {
     const el = frame.current
     if (!el) return
@@ -83,7 +87,10 @@ export default function Read() {
   // Back on the reader (open, new book, after a search): scroll to the remembered page.
   useEffect(() => {
     if (!doc || !pageH || searching || !frame.current) return
-    view()?.scrollTo({ top: topOf(Math.min(Math.max(1, page), doc.numPages)) })
+    restoring.current = true
+    view()?.scrollTo({ top: topOf(Math.min(Math.max(1, want.current), doc.numPages)) })
+    const t = setTimeout(() => { restoring.current = false }, 300) // let layout settle before scrolling counts again
+    return () => clearTimeout(t)
   }, [doc, pageH, searching]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // While scrolling, the page under the top third of the screen is the current page.
@@ -92,9 +99,10 @@ export default function Read() {
     if (!v || !doc || !pageH || searching) return
     let raf = 0
     const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-      if (!frame.current) return
+      if (!frame.current || restoring.current) return
       const n = Math.floor((v.scrollTop + v.clientHeight / 3 - frame.current.offsetTop) / (pageH + GAP)) + 1
-      setPage(Math.min(Math.max(1, n), doc.numPages))
+      want.current = Math.min(Math.max(1, n), doc.numPages)
+      setPage(want.current)
     }) }
     v.addEventListener('scroll', onScroll, { passive: true })
     return () => { v.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
@@ -103,6 +111,7 @@ export default function Read() {
   const go = (n: number) => {
     if (!total) return
     const t = Math.min(Math.max(1, n), total)
+    want.current = t
     setPage(t)
     if (frame.current && pageH) view()?.scrollTo({ top: topOf(t) })
   }
@@ -149,7 +158,7 @@ export default function Read() {
       </div>
       <div className="pageframe" ref={frame}>
         {!doc && !error && <p className="readmsg">Opening the book…</p>}
-        {doc && pageW > 0 && <div className="pages" style={{ width: pageW, gap: GAP }}>
+        {doc && pageW > 0 && pageH > 0 && <div className="pages" style={{ width: pageW, gap: GAP }}>
           {Array.from({ length: doc.numPages }, (_, i) => <PageCanvas key={`${book.id}-${i}`} doc={doc} n={i + 1} width={pageW} height={pageH} label={`${book.title}, page ${i + 1}`} />)}
         </div>}
       </div>
