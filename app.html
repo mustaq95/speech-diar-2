@@ -140,7 +140,7 @@ h2 em{font:italic 400 30px var(--accent-serif);letter-spacing:0;color:var(--sand
 .dua .a{font:400 23px/1.9 var(--ar);direction:rtl;text-align:right;margin-top:4px}
 .dua .t{font:italic 400 17px/1.4 var(--accent-serif);color:var(--sand);margin-top:4px}
 .dua .e{font-size:12.5px;color:var(--mute);margin-top:4px}
-.nav2{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.nav2{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
 
 /* Counter */
 .ctr{display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:6px}
@@ -349,11 +349,14 @@ function umrah(){
     </div>
     <div class="nav2">
       <button class="btn ghost" id="prev" ${step===0?'disabled style="opacity:.4"':''}>Back</button>
-      <button class="btn sand" id="next">${ok?(step<5?'Next step':'Done'):(step<5?'Mark done · next':'Mark Umrah complete')}</button>
+      <button class="btn ${ok?'ghost':'sand'}" id="mark">${ok?'Done ✓ · undo':'Mark as done'}</button>
+      <button class="btn ghost" id="next" ${step===5?'disabled style="opacity:.4"':''}>Next</button>
     </div>`;
-  document.querySelectorAll('.steps button').forEach(b=>b.onclick=()=>{ step=+b.dataset.s; store.set('step',step); umrah(); });
-  $('#prev').onclick = ()=>{ if(step>0){ step--; store.set('step',step); umrah(); } };
-  $('#next').onclick = ()=>{ const d=store.get('rites',[]); if(!d.includes(step)) store.set('rites',[...d,step]); if(step<5) step++; store.set('step',step); umrah(); $('#v-umrah').scrollTop=0; };
+  const go = i=>{ step=i; store.set('step',step); umrah(); $('#v-umrah').scrollTop=0; };
+  document.querySelectorAll('.steps button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
+  $('#prev').onclick = ()=>{ if(step>0) go(step-1); };
+  $('#next').onclick = ()=>{ if(step<5) go(step+1); };
+  $('#mark').onclick = ()=>{ const d=store.get('rites',[]); store.set('rites', d.includes(step)?d.filter(x=>x!==step):[...d,step]); umrah(); };
 }
 
 // ---------- Counter ----------
