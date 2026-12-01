@@ -187,7 +187,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   .app{max-width:1000px}
   #v-today{display:grid;grid-template-columns:1.15fr .85fr;grid-auto-rows:max-content;gap:16px;align-content:start}
   #v-today>*+*{margin-top:0}
-  #v-umrah,#v-count,#v-plan,#v-pack{padding-inline:calc((100% - 560px)/2)}
+  .umrah{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+  .steplist{display:grid!important;position:sticky;top:0}
+  .umain .steps{display:none}
 }
 @media (prefers-reduced-motion:reduce){.glow i,.dot,.view{animation:none}}
 /* Prayer */
@@ -229,3 +231,17 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 @keyframes fade{from{opacity:0}}
 @keyframes sheet{from{transform:translateY(32px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{animation:none}}
+
+/* Umrah steps sidebar (desktop) */
+.umain{display:grid;gap:12px;min-width:0}
+.steplist{display:none;gap:8px;list-style:none;padding:0;margin:0}
+.steplist button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:20px;background:var(--s1);border:1px solid var(--line);transition:background .2s}
+.steplist button:hover{background:var(--s2)}
+.steplist button.cur{background:var(--s3);border-color:rgba(233,201,143,.4)}
+.steplist .num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--s3);color:var(--mute)}
+.steplist .ok .num{background:var(--sand);color:#2b1e08}
+.steplist .cur .num{background:var(--ink);color:#0b1110}
+.steplist b{display:block;font-size:15px}
+.steplist small{display:block;font-size:12px;color:var(--mute)}
+.steplist button:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.me>div{min-width:0;overflow:hidden}

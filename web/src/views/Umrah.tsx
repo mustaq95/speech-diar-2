@@ -15,6 +15,13 @@ export default function Umrah() {
 
   return <>
     <h2 ref={top}>Your Umrah, step by step</h2>
+    <div className="umrah">
+    <ol className="steplist" aria-label="Steps">
+      {RITES.map((x, i) => <li key={i}><button className={i === s ? 'cur' : done.includes(i) ? 'ok' : ''} aria-current={i === s ? 'step' : undefined} onClick={() => setStep(i)}>
+        <span className="num">{done.includes(i) ? '✓' : i + 1}</span><span><b>{x.title}</b><small>{x.sub}</small></span>
+      </button></li>)}
+    </ol>
+    <div className="umain">
     <div className="steps">
       {RITES.map((x, i) => <button key={i} className={i === s ? 'cur' : done.includes(i) ? 'ok' : ''} aria-label={`Step ${i + 1}: ${x.title}`} onClick={() => setStep(i)} />)}
     </div>
@@ -30,6 +37,8 @@ export default function Umrah() {
       <button className="btn ghost" disabled={s === 0} style={s === 0 ? { opacity: .4 } : undefined} onClick={() => setStep(s - 1)}>Back</button>
       <button className={`btn ${ok ? 'ghost' : 'sand'}`} onClick={() => setDone(ok ? done.filter(x => x !== s) : [...done, s])}>{ok ? 'Undo done' : 'Mark as done'}</button>
       <button className="btn ghost" disabled={s === last} style={s === last ? { opacity: .4 } : undefined} onClick={() => setStep(s + 1)}>Next</button>
+    </div>
+    </div>
     </div>
   </>
 }

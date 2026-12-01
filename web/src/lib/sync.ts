@@ -233,7 +233,7 @@ export function start() {
   try { for (const k of JSON.parse(ls.get('up.pending') ?? '[]')) if (isSyncedKey(k)) pending.add(k) } catch { /* bad queue: start empty */ }
   window.addEventListener('online', tick)
   document.addEventListener('visibilitychange', tick)
-  setInterval(tick, 15_000)
+  setInterval(tick, 4_000) // near real time while the app is open; tick skips hidden pages, so idle phones cost nothing
   emit()
   void syncNow()
 }
