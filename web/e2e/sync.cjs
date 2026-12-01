@@ -1,13 +1,14 @@
 // Two-phone sync test: node web/e2e/sync.cjs <base-url>
 // Phone A creates a trip code, phone B joins with the link, and edits must reach the other phone.
-const { chromium } = require('playwright')
+const pw = require('playwright')
+const engine = pw[process.env.BROWSER || 'chromium'] // BROWSER=webkit runs Safari's engine
 const base = (process.argv[2] || 'http://127.0.0.1:4173/').replace(/\/$/, '')
 const fail = m => { console.error('FAIL: ' + m); process.exit(1) }
 
 ;(async () => {
   const px = process.env.HTTPS_PROXY || process.env.https_proxy
   const remote = /^https:/.test(base)
-  const browser = await chromium.launch(remote && px ? { proxy: { server: px }, args: ['--ignore-certificate-errors'] } : {})
+  const browser = await engine.launch(remote && px ? { proxy: { server: px }, ...(engine === pw.chromium ? { args: ['--ignore-certificate-errors'] } : {}) } : {})
   const phone = async () => {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, ignoreHTTPSErrors: true })
     const page = await ctx.newPage(); const errors = []

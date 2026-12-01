@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DAYS } from '../data/trip'
-import { liveStates, nextMilestone, place, todayId } from './time'
+import { dayLabel, liveStates, nextMilestone, place, todayId } from './time'
 
 const at = (iso: string) => new Date(iso)
 const states = (id: string, iso: string) => liveStates(id, DAYS.find(d => d.id === id)!.items, at(iso)).map(s => s.label || s.state || '-')
@@ -23,6 +23,9 @@ describe('time logic', () => {
     expect(states('2026-12-01', '2026-12-01T20:40:00+04:00')).toEqual(['Done', 'Now', 'In 2h 55m'])
     expect(states('2026-12-05', '2026-12-05T11:00:00+03:00')).toEqual(['Done', 'Done', 'In 4h 13m', '-'])
     expect(states('2026-12-04', '2026-12-05T11:00:00+03:00')).toEqual(['past', 'past', 'past'])
+  })
+  it('formats days the same in every browser', () => {
+    expect(dayLabel('2026-12-01T20:40:00+04:00', 'Asia/Dubai')).toBe('Tue 1 Dec')
   })
   it('fills the milestone headline', () => {
     expect(nextMilestone(at('2026-12-01T12:00:00+04:00'))!.text).toBe('Tonight you fly to Jeddah')

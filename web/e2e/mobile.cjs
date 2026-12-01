@@ -1,7 +1,9 @@
 // iPhone check: node web/e2e/mobile.cjs <base-url> [shots-dir]
 // Every tab on three iPhone sizes: no sideways scroll, no squashed screen, text fields >= 16px (no iOS zoom),
 // tap targets >= 36px, tab bar visible, and the home-screen icon + manifest are served.
-const { chromium, devices } = require('playwright')
+const pw = require('playwright')
+const engine = pw[process.env.BROWSER || 'chromium'] // BROWSER=webkit runs Safari's engine
+const { devices } = pw
 const base = (process.argv[2] || 'http://127.0.0.1:4173/').replace(/\/$/, '')
 const shots = process.argv[3]
 const failures = []
@@ -10,7 +12,7 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
 ;(async () => {
   const px = process.env.HTTPS_PROXY || process.env.https_proxy
   const remote = /^https:/.test(base)
-  const browser = await chromium.launch(remote && px ? { proxy: { server: px }, args: ['--ignore-certificate-errors'] } : {})
+  const browser = await engine.launch(remote && px ? { proxy: { server: px }, ...(engine === pw.chromium ? { args: ['--ignore-certificate-errors'] } : {}) } : {})
   for (const name of ['iPhone SE', 'iPhone 14', 'iPhone 14 Pro Max']) {
     const { defaultBrowserType, ...dev } = devices[name]
     const ctx = await browser.newContext({ ...dev, ignoreHTTPSErrors: true })

@@ -1,6 +1,7 @@
 // Browser smoke test: node web/e2e/smoke.cjs <base-url> [shots-dir]
 // Drives every tab at phone and desktop size and fails on any console error or broken behaviour.
-const { chromium } = require('playwright')
+const pw = require('playwright')
+const engine = pw[process.env.BROWSER || 'chromium'] // BROWSER=webkit runs Safari's engine
 const base = process.argv[2] || 'http://127.0.0.1:4173/'
 const shots = process.argv[3]
 const failures = []
@@ -9,7 +10,7 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
 ;(async () => {
   const px = process.env.HTTPS_PROXY || process.env.https_proxy
   const remote = /^https:/.test(base)
-  const browser = await chromium.launch(remote && px ? { proxy: { server: px }, args: ['--ignore-certificate-errors'] } : {})
+  const browser = await engine.launch(remote && px ? { proxy: { server: px }, ...(engine === pw.chromium ? { args: ['--ignore-certificate-errors'] } : {}) } : {})
   for (const [name, viewport] of [['phone', { width: 375, height: 812 }], ['desktop', { width: 1280, height: 820 }]]) {
     const page = await browser.newPage({ viewport, ignoreHTTPSErrors: true })
     const errors = []

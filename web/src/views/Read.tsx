@@ -38,7 +38,8 @@ export default function Read() {
   const [query, setQuery] = useState('')
   const q = useDeferredValue(query.trim())
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
-  const [pages, setPages] = useState<string[] | null>(null)
+  const [text, setText] = useState<{ book: string; pages: string[] } | null>(null)
+  const pages = text?.book === book.id ? text.pages : null // never search one book with another's text
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [pageInput, setPageInput] = useState(String(page))
@@ -59,10 +60,9 @@ export default function Read() {
   useEffect(() => {
     if (q.length < 2) return
     let off = false
-    setPages(null)
-    loadText(book.text).then(p => { if (!off) setPages(p) }, () => { if (!off) setError('Couldn’t load search for this book. Try again.') })
+    loadText(book.text).then(p => { if (!off) setText({ book: book.id, pages: p }) }, () => { if (!off) setError('Couldn’t load search for this book. Try again.') })
     return () => { off = true }
-  }, [book.text, q.length >= 2]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [book.id, book.text, q.length >= 2]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Continuous scroll: every page gets a placeholder of the right height; PageCanvas draws only those near the screen.
   const searching = q.length >= 2

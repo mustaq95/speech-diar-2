@@ -8,7 +8,11 @@ export const RIYADH = 'Asia/Riyadh'
 export const tzOfAirport = (code: string) => (code === 'AUH' ? DUBAI : RIYADH)
 export const ymd = (d: Date, tz: string) => d.toLocaleDateString('en-CA', { timeZone: tz })
 export const hm = (d: Date | string, tz: string) => new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz })
-export const dayLabel = (d: Date | string, tz: string) => new Date(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz })
+// Built from parts: Safari writes "Tue, 1 Dec" and Chrome "Tue 1 Dec"; this is "Tue 1 Dec" everywhere.
+export const dayLabel = (d: Date | string, tz: string) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz }).formatToParts(new Date(d)).map(x => [x.type, x.value]))
+  return `${p.weekday} ${p.day} ${p.month}`
+}
 export const minutesOfDay = (d: Date, tz: string) => { const [h, m] = hm(d, tz).split(':'); return +h * 60 + +m }
 
 /** Where the travellers are, from the flight times. Returns [label, timezone]. */

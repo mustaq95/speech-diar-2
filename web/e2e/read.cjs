@@ -1,13 +1,15 @@
 // Read tab: node web/e2e/read.cjs <base-url> [shots-dir]
 // Opens both books, renders a page, pages forward, searches, jumps to a result, and checks it remembers the page.
-const { chromium, devices } = require('playwright')
+const pw = require('playwright')
+const engine = pw[process.env.BROWSER || 'chromium'] // BROWSER=webkit runs Safari's engine
+const { devices } = pw
 const base = (process.argv[2] || 'http://127.0.0.1:4173/').replace(/\/$/, '')
 const shots = process.argv[3]
 const fail = m => { console.error('FAIL: ' + m); process.exit(1) }
 
 ;(async () => {
   const px = process.env.HTTPS_PROXY || process.env.https_proxy
-  const browser = await chromium.launch(/^https:/.test(base) && px ? { proxy: { server: px }, args: ['--ignore-certificate-errors'] } : {})
+  const browser = await engine.launch(/^https:/.test(base) && px ? { proxy: { server: px }, ...(engine === pw.chromium ? { args: ['--ignore-certificate-errors'] } : {}) } : {})
   const { defaultBrowserType, ...iphone } = devices['iPhone 14']
   const page = await (await browser.newContext({ ...iphone, ignoreHTTPSErrors: true })).newPage()
   const errors = []; page.on('pageerror', e => errors.push(e.message))
@@ -29,7 +31,7 @@ const fail = m => { console.error('FAIL: ' + m); process.exit(1) }
 
   // Scrolling moves through the book and the page number follows.
   const before = await cur()
-  for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 500); await page.waitForTimeout(150) }
+  for (let i = 0; i < 6; i++) { await page.evaluate(() => document.querySelector('.view').scrollBy(0, 500)); await page.waitForTimeout(150) } // mobile WebKit has no mouse wheel
   await page.waitForTimeout(500)
   if (!((await cur()) > before)) fail('scrolling did not advance the page number')
   await waitDrawn(); await page.waitForTimeout(800)
@@ -50,13 +52,13 @@ const fail = m => { console.error('FAIL: ' + m); process.exit(1) }
   if (!(await inked())) fail('page 50 did not render')
   shots && await page.screenshot({ path: `${shots}/read-page.png` })
 
-  await page.selectOption('#book', 'ur'); await waitDrawn(); await page.waitForTimeout(800)
+  await page.selectOption('#book', 'ur'); await page.waitForFunction(() => /of 272/.test(document.querySelector('.pager')?.textContent)); await waitDrawn(); await page.waitForTimeout(800)
   if (!/of 272/.test(await page.textContent('.pager'))) fail('Urdu page count')
   await page.fill('#booksearch', 'ihram'); await page.waitForSelector('.hit', { timeout: 15000 })
   if (!(await page.locator('.hit').count())) fail('Urdu search')
   await page.fill('#booksearch', 'zzqxv'); await page.waitForSelector('text=No pages mention')
 
-  await page.fill('#booksearch', ''); await page.selectOption('#book', 'en'); await waitDrawn()
+  await page.fill('#booksearch', ''); await page.selectOption('#book', 'en'); await page.waitForFunction(() => /of 296/.test(document.querySelector('.pager')?.textContent)); await waitDrawn()
   await page.reload({ waitUntil: 'networkidle' }); await waitDrawn()
   if ((await page.inputValue('#pagenum')) !== '50') fail('did not remember the English page')
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail('sideways scroll')

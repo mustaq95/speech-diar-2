@@ -11,3 +11,9 @@ A personal Umrah companion for Mustaq & Ghuncha (1 to 7 December 2026). It is a 
 GitHub Pages serves `docs/` (run `./build-pages.sh` after editing `app.html` or `basit.html`).
 
 Add `?now=2026-12-02T05:00:00%2B03:00` to the URL to preview any moment of the trip.
+
+## Tests
+- Unit: `cd web && npx vitest run` and `python -m pytest -q api`
+- Browser (`web/e2e/*.cjs <url>`): `smoke`, `sync` (two phones), `mobile` (iPhone SE / 14 / Pro Max), `read` (books).
+  They run in Chromium by default; `BROWSER=webkit` runs them in WebKit, Safari's engine
+  (`npx playwright install webkit && npx playwright install-deps webkit` once).
