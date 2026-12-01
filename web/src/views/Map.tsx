@@ -215,17 +215,14 @@ export default function MapView() {
       c.w = el.clientWidth; c.h = el.clientHeight
       const pad = view ? parseFloat(getComputedStyle(view).paddingBottom) || 0 : 0
       setUnder(pad)
-      // Hide only what the docked tab bar really covers: on iPhone home-screen apps it can sit lower than the padding says.
-      const t = document.querySelector('.tabs')?.getBoundingClientRect(), m = el.getBoundingClientRect() // the sheet ends `pad` below the map
-      setHidden(t && t.left <= m.left + 1 && t.top > m.top ? Math.max(0, m.bottom + pad - t.top) : pad)
+      // Phones: the solid tab bar sits on top of the sheet and hides it, so nothing is cut (measuring the bar went stale in Safari).
+      setHidden(matchMedia('(max-width:899px)').matches ? 0 : pad)
       setH(c.h)
       apply()
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
-    const tabs = document.querySelector('.tabs'); if (tabs) ro.observe(tabs) // its height settles once the fonts load
-    view?.addEventListener('animationend', measure) // the screen slides in, which shifts the map while it is first measured
-    return () => { ro.disconnect(); view?.removeEventListener('animationend', measure) }
+    return () => ro.disconnect()
   }, [])
   const homed = useRef<MapData | null>(null)
   useLayoutEffect(() => { // a new city opens on its main mosque
