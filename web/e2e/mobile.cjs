@@ -16,7 +16,7 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
     const ctx = await browser.newContext({ ...dev, ignoreHTTPSErrors: true })
     const page = await ctx.newPage(); const errors = []
     page.on('pageerror', e => errors.push(e.message))
-    for (const tab of ['today', 'umrah', 'count', 'plan', 'pack']) {
+    for (const tab of ['today', 'umrah', 'count', 'plan', 'pack', 'read']) {
       await page.goto(`${base}/#/${tab}`, { waitUntil: 'networkidle' })
       await page.waitForSelector(`#v-${tab}`)
       const r = await page.evaluate(tab => {

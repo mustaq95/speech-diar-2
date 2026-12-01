@@ -5,6 +5,7 @@ Needs a Vercel token: set VERCEL_TOKEN, or run where a proxy injects it for api.
 Usage: python3 scripts/deploy_vercel.py
 """
 import base64
+import hashlib
 import json
 import os
 import subprocess
@@ -16,12 +17,30 @@ INCLUDE = ("vercel.json", "requirements.txt", "api/", "web/")
 EXCLUDE = ("web/e2e/", "api/test_")
 
 
+BOOKS = "web/public/books"  # built by scripts/build_books.py; deployed but never committed (copyrighted)
+API = "https://api.vercel.com"
+HEADERS = {"Authorization": "Bearer " + os.environ.get("VERCEL_TOKEN", "proxy-injected")}
+
+
+def upload(raw: bytes) -> str:
+    """Send a large file to Vercel's file store once; the deployment then refers to it by SHA-1."""
+    sha = hashlib.sha1(raw).hexdigest()
+    req = urllib.request.Request(f"{API}/v2/files", data=raw, method="POST",
+                                 headers={**HEADERS, "Content-Type": "application/octet-stream", "x-vercel-digest": sha})
+    urllib.request.urlopen(req, timeout=300).read()
+    return sha
+
+
 def files():
     tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
-    for path in tracked:
+    books = [f"{BOOKS}/{n}" for n in sorted(os.listdir(os.path.join(ROOT, BOOKS)))] if os.path.isdir(os.path.join(ROOT, BOOKS)) else []
+    for path in tracked + books:
         if path.startswith(INCLUDE) and not path.startswith(EXCLUDE):
             with open(os.path.join(ROOT, path), "rb") as f:
                 raw = f.read()
+            if len(raw) > 512 * 1024:
+                yield {"file": path, "sha": upload(raw), "size": len(raw)}
+                continue
             try:
                 yield {"file": path, "data": raw.decode("utf-8")}
             except UnicodeDecodeError:  # images and other binary files
@@ -31,9 +50,9 @@ def files():
 def main():
     body = {"name": "umrah-pass", "target": "production", "files": list(files()), "projectSettings": {"framework": None}}
     req = urllib.request.Request(
-        "https://api.vercel.com/v13/deployments?skipAutoDetectionConfirmation=1",
+        f"{API}/v13/deployments?skipAutoDetectionConfirmation=1",
         data=json.dumps(body).encode(),
-        headers={"Authorization": "Bearer " + os.environ.get("VERCEL_TOKEN", "proxy-injected"), "Content-Type": "application/json"},
+        headers={**HEADERS, "Content-Type": "application/json"},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=120) as r:

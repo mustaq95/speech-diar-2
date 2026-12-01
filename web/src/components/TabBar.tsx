@@ -6,6 +6,7 @@ const TABS = [
   { to: '/umrah', label: 'Umrah', icon: <svg viewBox="0 0 24 24" {...s}><path d="M4 9l8-4 8 4v10H4z" /><path d="M4 12h16" /></svg> },
   { to: '/count', label: 'Count', icon: <svg viewBox="0 0 24 24" {...s}><circle cx="12" cy="12" r="9" strokeDasharray="4 3" /><path d="M12 7v5l3 2" /></svg> },
   { to: '/plan', label: 'Plan', icon: <svg viewBox="0 0 24 24" {...s}><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg> },
+  { to: '/read', label: 'Read', icon: <svg viewBox="0 0 24 24" {...s}><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z" /><path d="M12 6.5v13" /></svg> },
   { to: '/pack', label: 'Pack', icon: <svg viewBox="0 0 24 24" {...s}><rect x="4" y="7" width="16" height="14" rx="3" /><path d="M9 7V4h6v3M9 13l2 2 4-4" /></svg> },
 ]
 

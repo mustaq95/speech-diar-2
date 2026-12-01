@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 /*.png
 .vercel/
+books-src/
+web/public/books/

@@ -6,6 +6,7 @@ import Umrah from './views/Umrah'
 import Count from './views/Count'
 import Plan from './views/Plan'
 import Pack from './views/Pack'
+import Read from './views/Read'
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
             <Route path="/count" element={<section className="view" id="v-count"><Count /></section>} />
             <Route path="/plan" element={<section className="view" id="v-plan"><Plan /></section>} />
             <Route path="/pack" element={<section className="view" id="v-pack"><Pack /></section>} />
+            <Route path="/read" element={<section className="view" id="v-read"><Read /></section>} />
             <Route path="*" element={<Navigate to="/today" replace />} />
           </Routes>
         </main>
