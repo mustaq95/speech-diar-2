@@ -4,6 +4,7 @@ Vercel builds web/ and the Python function in api/ on its side.
 Needs a Vercel token: set VERCEL_TOKEN, or run where a proxy injects it for api.vercel.com.
 Usage: python3 scripts/deploy_vercel.py
 """
+import base64
 import json
 import os
 import subprocess
@@ -19,8 +20,12 @@ def files():
     tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
     for path in tracked:
         if path.startswith(INCLUDE) and not path.startswith(EXCLUDE):
-            with open(os.path.join(ROOT, path), encoding="utf-8") as f:
-                yield {"file": path, "data": f.read()}
+            with open(os.path.join(ROOT, path), "rb") as f:
+                raw = f.read()
+            try:
+                yield {"file": path, "data": raw.decode("utf-8")}
+            except UnicodeDecodeError:  # images and other binary files
+                yield {"file": path, "data": base64.b64encode(raw).decode(), "encoding": "base64"}
 
 
 def main():
