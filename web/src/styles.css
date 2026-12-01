@@ -118,7 +118,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.1;text-wra
 .del{all:unset;cursor:pointer;width:28px;height:28px;border-radius:10px;display:grid;place-items:center;color:var(--faint);font-size:18px}
 .del:hover,.del:focus-visible{color:var(--rose);background:rgba(240,164,147,.1)}
 .add{display:flex;gap:8px;margin-top:6px}
-.add input{min-width:0;flex:1;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:11px 12px;color:var(--ink);font:14px var(--ui)}
+.add input{min-width:0;flex:1;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:11px 12px;color:var(--ink);font:16px var(--ui)}
 .add input.t{flex:0 0 72px}
 .add input::placeholder{color:var(--faint)}
 .btn{all:unset;cursor:pointer;padding:11px 16px;border-radius:14px;background:var(--ink);color:#0b1110;font-weight:700;font-size:14px;text-align:center}
@@ -245,3 +245,23 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .steplist small{display:block;font-size:12px;color:var(--mute)}
 .steplist button:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
 .me>div{min-width:0;overflow:hidden}
+/* iPhone home-screen app */
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.app{padding-top:env(safe-area-inset-top,0px)} /* full-screen mode runs under the status bar and notch */
+button,a,label,input{touch-action:manipulation} /* no double-tap zoom when tapping the counter quickly */
+.tap{-webkit-user-select:none;user-select:none}
+input,textarea,select{font-size:16px} /* iOS zooms into any field smaller than 16px */
+/* Finger-sized tap targets (Apple asks for 44px; the negative margins keep the layout as it was) */
+.del{width:44px!important;height:44px!important;margin:-8px -8px -8px 0;border-radius:14px}
+.wxp{min-height:38px}
+.wxT a{display:inline-block;padding-block:11px;margin-block:-11px}
+/* Small iPhones */
+.av{flex:none}
+.me p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring{width:min(320px,82vw,40vh)}
+@media (max-height:700px){.ctr{gap:12px}}
+@media (max-width:380px){
+  .av{display:none} /* names matter more than initials on a 320px screen */
+  .clock{padding:6px 10px}
+}

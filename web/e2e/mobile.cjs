@@ -1,0 +1,54 @@
+// iPhone check: node web/e2e/mobile.cjs <base-url> [shots-dir]
+// Every tab on three iPhone sizes: no sideways scroll, no squashed screen, text fields >= 16px (no iOS zoom),
+// tap targets >= 36px, tab bar visible, and the home-screen icon + manifest are served.
+const { chromium, devices } = require('playwright')
+const base = (process.argv[2] || 'http://127.0.0.1:4173/').replace(/\/$/, '')
+const shots = process.argv[3]
+const failures = []
+const check = (ok, msg) => { if (!ok) failures.push(msg) }
+
+;(async () => {
+  const px = process.env.HTTPS_PROXY || process.env.https_proxy
+  const remote = /^https:/.test(base)
+  const browser = await chromium.launch(remote && px ? { proxy: { server: px }, args: ['--ignore-certificate-errors'] } : {})
+  for (const name of ['iPhone SE', 'iPhone 14', 'iPhone 14 Pro Max']) {
+    const { defaultBrowserType, ...dev } = devices[name]
+    const ctx = await browser.newContext({ ...dev, ignoreHTTPSErrors: true })
+    const page = await ctx.newPage(); const errors = []
+    page.on('pageerror', e => errors.push(e.message))
+    for (const tab of ['today', 'umrah', 'count', 'plan', 'pack']) {
+      await page.goto(`${base}/#/${tab}`, { waitUntil: 'networkidle' })
+      await page.waitForSelector(`#v-${tab}`)
+      const r = await page.evaluate(tab => {
+        const vw = innerWidth, view = document.querySelector('#v-' + tab)
+        const small = [...document.querySelectorAll('input:not([type=checkbox])')].filter(i => parseFloat(getComputedStyle(i).fontSize) < 16).map(i => i.placeholder)
+        const tiny = [...document.querySelectorAll('.app button, .app a, .tabs a')].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.height && (b.height < 36 || b.width < 36) && !e.closest('.dua') && !e.matches('.steps button') }).map(e => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 24))
+        const tabs = document.querySelector('.tabs').getBoundingClientRect()
+        return { overflow: document.documentElement.scrollWidth > vw, viewH: view.clientHeight, innerH: innerHeight, small, tiny, tabsOn: tabs.bottom <= innerHeight && tabs.top > innerHeight / 2 }
+      }, tab)
+      check(!r.overflow, `${name} ${tab}: scrolls sideways`)
+      check(r.viewH > r.innerH * 0.6, `${name} ${tab}: screen area squashed (${r.viewH}px)`)
+      check(!r.small.length, `${name} ${tab}: text fields under 16px zoom on iOS: ${r.small}`)
+      check(!r.tiny.length, `${name} ${tab}: tap targets under 36px: ${r.tiny}`)
+      check(r.tabsOn, `${name} ${tab}: tab bar not at the bottom`)
+      if (shots && name === 'iPhone SE') await page.screenshot({ path: `${shots}/se-${tab}.png` })
+    }
+    check(!errors.length, `${name}: page errors ${errors}`)
+    await ctx.close()
+  }
+  const page = await browser.newPage({ ignoreHTTPSErrors: true })
+  await page.goto(base + '/', { waitUntil: 'networkidle' })
+  const head = await page.evaluate(() => ({
+    touch: document.querySelector('link[rel=apple-touch-icon]')?.href, manifest: document.querySelector('link[rel=manifest]')?.href,
+    capable: document.querySelector('meta[name=apple-mobile-web-app-capable]')?.content, fit: document.querySelector('meta[name=viewport]')?.content.includes('viewport-fit=cover'),
+  }))
+  check(head.capable === 'yes' && head.fit, 'home-screen meta tags missing')
+  for (const u of [head.touch, head.manifest, base + '/favicon.svg', base + '/icon-512.png']) {
+    const r = u && await page.request.get(u); check(r && r.ok(), `not served: ${u}`)
+  }
+  const m = await (await page.request.get(head.manifest)).json()
+  check(m.display === 'standalone' && m.icons.length >= 3, 'manifest incomplete')
+  await browser.close()
+  if (failures.length) { console.error('FAIL\n- ' + failures.join('\n- ')); process.exit(1) }
+  console.log('PASS: iPhone SE, 14 and 14 Pro Max, all tabs; icon and manifest served')
+})()
