@@ -1,7 +1,8 @@
 import PlanList from '../components/PlanList'
 import PrayerStrip from '../components/PrayerStrip'
 import { CITY_NAME, DAYS, FLIGHTS, LIVE_FORECAST, type PlanItem } from '../data/trip'
-import { useNow, useStored } from '../lib/hooks'
+import { useNow } from '../lib/hooks'
+import { useSynced } from '../lib/sync'
 import { CITY, cityOnDay, nextPrayer } from '../lib/prayer'
 import { dayLabel, hm, nextMilestone, splitSeconds, todayId, tzOfAirport } from '../lib/time'
 import { useWeather, weatherFor } from '../lib/weather'
@@ -9,16 +10,15 @@ import { useWeather, weatherFor } from '../lib/weather'
 const noon = (id: string) => id + 'T12:00:00+03:00'
 const inTime = (s: number) => { const m = Math.ceil(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m` }
 
-// Keyed by day so useStored reads the new day's key after midnight instead of writing the old list into it.
 function TodayPlan({ id, items, now }: { id: string; items: PlanItem[]; now: Date }) {
-  const [list] = useStored('events.' + id, items)
+  const [list] = useSynced('events.' + id, items)
   return <PlanList dayId={id} items={list} now={now} />
 }
 
 export default function Today() {
   const now = useNow(), id = todayId(now), d = DAYS.find(x => x.id === id)!
   const w = weatherFor(id, d.weather, useWeather())[0]
-  const [rites] = useStored('rites', [] as number[])
+  const [rites] = useSynced('rites', [] as number[])
   const m = nextMilestone(now)
   const np = nextPrayer(now), pc = np?.city ?? cityOnDay(id)
   return (

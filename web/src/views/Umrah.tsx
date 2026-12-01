@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { DUAS, RITES, TRAVELLERS } from '../data/trip'
 import { useStored } from '../lib/hooks'
+import { useSynced } from '../lib/sync'
 
 export default function Umrah() {
   const [step, setStep] = useStored('step', 0)
-  const [done, setDone] = useStored('rites', [] as number[])
+  const [done, setDone] = useSynced('rites', [] as number[])
   const top = useRef<HTMLHeadingElement>(null)
   const last = RITES.length - 1
   const s = Math.min(Math.max(step, 0), last)

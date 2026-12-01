@@ -1,10 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { PACK } from '../data/trip'
-import { useStored } from '../lib/hooks'
+import { useSynced } from '../lib/sync'
 
 export default function Pack() {
-  const [items, setItems] = useStored('pack', PACK)
-  const [packed, setPacked] = useStored('packed', [] as string[])
+  const [items, setItems] = useSynced('pack', PACK)
+  const [packed, setPacked] = useSynced('packed', [] as string[])
   const [text, setText] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const got = packed.filter(x => items.includes(x))

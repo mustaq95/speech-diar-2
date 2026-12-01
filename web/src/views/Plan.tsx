@@ -2,16 +2,16 @@ import { useState, type FormEvent } from 'react'
 import PlanList from '../components/PlanList'
 import PrayerStrip from '../components/PrayerStrip'
 import { CITY_NAME, DAYS, LIVE_FORECAST, type Day } from '../data/trip'
-import { useNow, useStored } from '../lib/hooks'
+import { useNow } from '../lib/hooks'
+import { useSynced } from '../lib/sync'
 import { cityOnDay } from '../lib/prayer'
 import { todayId } from '../lib/time'
 import { useWeather, weatherFor, type WeatherResponse } from '../lib/weather'
 
 const tip = (max: number) => (max >= 30 ? 'Hot by midday. Do Tawaf after Isha or before Fajr.' : 'Mild days and cool nights. Bring a light layer for Fajr.')
 
-// Keyed by day id: useStored keeps its first key, so each day needs a fresh instance.
 function DayPlan({ d, now, live }: { d: Day; now: Date; live: WeatherResponse | null }) {
-  const [items, setItems] = useStored('events.' + d.id, d.items)
+  const [items, setItems] = useSynced('events.' + d.id, d.items)
   const [time, setTime] = useState(''), [title, setTitle] = useState('')
   const wx = weatherFor(d.id, d.weather, live)
   const add = (e: FormEvent) => {
