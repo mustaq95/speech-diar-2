@@ -49,6 +49,14 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
 
     // Count: caps at 7.
     await page.click('.tabs a[href="#/count"]')
+    // Du'a source switch: book du'as by default, Sunnah-only on request (and remembered).
+    await page.waitForSelector('.dsrc')
+    check(await page.locator('.bdua').count() > 0, `${name}: book du'as not shown`)
+    await page.click('.dsrc >> text=Sunnah only')
+    check(await page.locator('.bdua').count() === 0 && (await page.textContent('.rdua')).includes('Rabbanā'), `${name}: Sunnah-only du'as`)
+    await page.reload(); await page.waitForSelector('.dsrc button.on')
+    check((await page.textContent('.dsrc button.on')).includes('Sunnah'), `${name}: du'a choice not remembered`)
+    await page.click('.dsrc >> text=Book’s du‘as')
     for (let i = 0; i < 8; i++) await page.click('.tap')
     check((await page.textContent('.tap b')) === '7', `${name}: counter did not stop at 7`)
     await snap('count')

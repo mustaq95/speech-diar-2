@@ -14,6 +14,7 @@ export default function Count() {
   const [n, setN] = mode === 'sai' ? [sai, setSai] : [tawaf, setTawaf]
   const [armed, setArmed] = useState(false)
   const [book, setBook] = useState<BookDuas | null>(bookDuas)
+  const [src, setSrc] = useStored<'book' | 'sunnah'>('duas.source', 'book')
   useEffect(() => { if (!book) loadBookDuas().then(setBook, () => {}) }, [book]) // falls back to the short du'as below if offline
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -50,8 +51,12 @@ export default function Count() {
       <button className="btn ghost" onClick={() => setN(Math.max(0, n - 1))}>Undo</button>
       <button className="btn ghost" onClick={reset}>{armed ? 'Tap again' : 'Reset'}</button>
     </div>
-    {n < 7 && book && <BookRound mode={mode} round={n + 1} all={book} />}
-    {n < 7 && !book && (() => { const r = roundDuas(mode, n + 1); return (
+    {n < 7 && book && <div className="seg dsrc" role="group" aria-label="Which du‘as">
+      <button className={src === 'sunnah' ? 'on' : ''} aria-pressed={src === 'sunnah'} onClick={() => setSrc('sunnah')}>Sunnah only</button>
+      <button className={src === 'book' ? 'on' : ''} aria-pressed={src === 'book'} onClick={() => setSrc('book')}>Book’s du‘as</button>
+    </div>}
+    {n < 7 && book && src === 'book' && <BookRound mode={mode} round={n + 1} all={book} />}
+    {n < 7 && (!book || src === 'sunnah') && (() => { const r = roundDuas(mode, n + 1); return (
       <section className="rdua" aria-label="Du‘as for this round">
         <p className="lbl">Du‘as for this {mode === 'tawaf' ? 'round' : 'length'}</p>
         <h3>{r.title}</h3>
