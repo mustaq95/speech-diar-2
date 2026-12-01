@@ -145,6 +145,13 @@ const TOP = 66 // bottom of the search pill inside the map (Map.tsx)
   await page.click('.pick button:has-text("Set here")'); await settle()
   if ((await page.inputValue('.mname')) !== 'Meeting point') fail('picked meeting point not set')
 
+  // The sheet header must never cover the first visible row (reported on iPhone after setting a meeting point).
+  await page.waitForTimeout(700) // let the scroll to "You two" finish
+  const covered = await page.evaluate(() => { const b = document.querySelector('.sh-body'); if (!b) return 'no sheet'
+    const top = b.getBoundingClientRect().top
+    const rows = [...b.querySelectorAll('.trow, .near')].map(e => e.getBoundingClientRect()).filter(r => r.height && r.bottom > top + 2 && r.top < top - 2)
+    return rows.length ? `a row is cut off under the sheet header (top ${Math.round(top)})` : '' })
+  if (covered) fail('sheet: ' + covered)
   // Search by gate number: "79" → King Fahd gate, and tapping flies there.
   await page.fill('.mpill input', '79'); await settle(500)
   if (!/^Gate 79 · King Fahd/.test((await page.textContent('.rrow >> nth=0 >> b')).trim())) fail('search 79: ' + (await page.textContent('.rrow >> nth=0')))

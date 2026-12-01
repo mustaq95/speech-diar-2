@@ -383,7 +383,11 @@ export default function MapView() {
 
   const sheetView = picking ? 'pick' : sel ? 'card' : rows ? 'results' : more ? 'more' : 'home'
   useEffect(() => { bodyRef.current?.scrollTo(0, 0) }, [sheetView, cut, searching])
-  useEffect(() => { if (showTwo && bodyRef.current && twoRef.current) bodyRef.current.scrollTo({ top: twoRef.current.offsetTop - 8, behavior: reduced() ? 'auto' : 'smooth' }) }, [showTwo])
+  useEffect(() => { // bring "You two" to just below the sheet header (measured on screen, so the header never covers it)
+    const b = bodyRef.current, t = twoRef.current
+    if (showTwo && b && t) b.scrollTo({ top: b.scrollTop + t.getBoundingClientRect().top - b.getBoundingClientRect().top - 8, behavior: reduced() ? 'auto' : 'smooth' })
+  }, [showTwo])
+  useEffect(() => { if (snap === 'peek') bodyRef.current?.scrollTo(0, 0) }, [snap]) // the small sheet always starts at Find nearby
 
   // Toast: location problems, short, dismissible.
   const toast = toastOff ? null : geo === 'denied' ? 'Location is off for this app' : geo === 'unavailable' && !pos ? "Can't find your location right now. Try again in the open."
