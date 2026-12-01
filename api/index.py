@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -117,6 +118,51 @@ class UpstashStore:
         self._cmd("HSET", trip, field, value_json)
 
 
+class BlobStore:
+    """Vercel Blob: one public JSON file per trip at sync/<sha256>.json, {field: value_json}.
+
+    Polling reads the CDN copy (free, at most CACHE_SECONDS old). Writes read the origin copy first
+    (cache-busted) so the other phone's recent edits are merged, not overwritten.
+    shortcut: two writes within the same second can still drop one; use Upstash for heavier use.
+    """
+    API = "https://blob.vercel-storage.com"
+    CACHE_SECONDS = 60  # Vercel Blob's minimum CDN cache time
+
+    def __init__(self, token: str):
+        self.token = token
+        store_id = token.split("_")[3]  # vercel_blob_rw_<storeId>_<secret>
+        self.base = f"https://{store_id.lower()}.public.blob.vercel-storage.com"
+
+    def _path(self, trip: str) -> str:
+        return "sync/" + trip.removeprefix("trip:") + ".json"
+
+    def _read(self, trip: str, fresh: bool) -> dict:
+        url = f"{self.base}/{self._path(trip)}" + (f"?fresh={time.time_ns()}" if fresh else "")
+        try:
+            with urllib.request.urlopen(url, timeout=5) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return {}
+            raise
+
+    def get_all(self, trip: str) -> dict:
+        return self._read(trip, fresh=False)
+
+    def get(self, trip: str, field: str):
+        return self._read(trip, fresh=True).get(field)
+
+    def set(self, trip: str, field: str, value_json: str):
+        doc = self._read(trip, fresh=True)
+        doc[field] = value_json
+        req = urllib.request.Request(
+            f"{self.API}/?pathname={urllib.parse.quote(self._path(trip))}", data=json.dumps(doc).encode(), method="PUT",
+            headers={"Authorization": f"Bearer {self.token}", "x-api-version": "11", "x-content-type": "application/json",
+                     "x-add-random-suffix": "0", "x-allow-overwrite": "1", "x-cache-control-max-age": str(self.CACHE_SECONDS)})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            r.read()
+
+
 class MemoryStore:
     """Local dev/tests only: serverless instances do not share memory."""
 
@@ -141,6 +187,8 @@ def store():
     token = os.environ.get("KV_REST_API_TOKEN") or os.environ.get("UPSTASH_REDIS_REST_TOKEN")
     if url and token:
         return UpstashStore(url, token)
+    if os.environ.get("BLOB_READ_WRITE_TOKEN"):
+        return BlobStore(os.environ["BLOB_READ_WRITE_TOKEN"])
     return _memory if os.environ.get("SYNC_MEMORY") == "1" else None
 
 
