@@ -218,3 +218,12 @@ def test_upstash_commands(monkeypatch):
         ("https://kv.example", "POST", "Bearer tok", ["HGET", "trip:h", "pack"], 5),
         ("https://kv.example", "POST", "Bearer tok", ["HSET", "trip:h", "pack", '{"value":[],"updated":9}'], 5),
     ]
+
+
+def test_map_keys_are_synced(monkeypatch):
+    monkeypatch.setenv("SYNC_MEMORY", "1")
+    h = {"X-Trip-Code": "MAPS-TEST-0001"}
+    for key, value in [("meet", {"lat": 21.42, "lon": 39.83, "label": "Gate 79"}), ("loc.m", {"lat": 21.4, "lon": 39.8, "acc": 15, "at": 1})]:
+        assert client.put("/api/sync", headers=h, json={"key": key, "value": value, "updated": 5}).json()["saved"] is True
+    assert set(client.get("/api/sync", headers=h).json()["items"]) >= {"meet", "loc.m"}
+    assert client.put("/api/sync", headers=h, json={"key": "loc.x", "value": 1, "updated": 5}).status_code == 400

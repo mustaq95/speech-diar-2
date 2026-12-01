@@ -4,7 +4,8 @@ A trip code links phones. Anyone with the code can read and change the shared li
 The server stores data under a hash of the code, never the code itself.
 
 ## Synced keys
-`events.YYYY-MM-DD` (a day's plan), `pack` (packing items), `packed` (ticked items), `rites` (Umrah steps done).
+`events.YYYY-MM-DD` (a day's plan), `pack` (packing items), `packed` (ticked items), `rites` (Umrah steps done),
+`meet` (meeting-point pin), `loc.m` / `loc.g` (Mustaq's / Ghuncha's last shared location: `{lat, lon, acc, at}`).
 Not synced (per person): Tawaf/Sa'i counter, current Umrah step.
 
 ## API (all need header `X-Trip-Code: <code>`; code = 8–64 chars of `A-Za-z0-9-`)

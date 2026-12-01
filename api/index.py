@@ -89,7 +89,7 @@ def weather():
 
 # --- Phone-to-phone sync (contract: SYNC.md) ---
 CODE_RE = re.compile(r"^[A-Za-z0-9-]{8,64}$")
-KEY_RE = re.compile(r"^(events\.\d{4}-\d{2}-\d{2}|pack|packed|rites)$")
+KEY_RE = re.compile(r"^(events\.\d{4}-\d{2}-\d{2}|pack|packed|rites|meet|loc\.[mg])$")
 MAX_VALUE_BYTES = 20000
 NO_STORE = {"Cache-Control": "no-store"}
 

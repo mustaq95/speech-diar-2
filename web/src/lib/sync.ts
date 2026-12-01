@@ -8,7 +8,7 @@ type Item = { value: unknown; updated: number }
 type SyncState = 'off' | 'syncing' | 'synced' | 'offline' | 'error'
 export type SyncStatus = { enabled: boolean | null; code: string | null; state: SyncState; lastSynced: number | null; error?: string }
 
-const SYNCED = /^(events\.\d{4}-\d{2}-\d{2}|pack|packed|rites)$/
+const SYNCED = /^(events\.\d{4}-\d{2}-\d{2}|pack|packed|rites|meet|loc\.[mg])$/
 const CODE = /^[A-Za-z0-9-]{8,64}$/
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 export const isSyncedKey = (key: string) => SYNCED.test(key)
