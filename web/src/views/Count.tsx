@@ -1,0 +1,49 @@
+import { useEffect, useRef, useState } from 'react'
+import { useStored } from '../lib/hooks'
+
+const C = 2 * Math.PI * 86, GAP = 22 // gap must exceed the round caps' overlap
+const SEG = C / 7 - GAP
+
+export default function Count() {
+  const [mode, setMode] = useStored<'tawaf' | 'sai'>('mode', 'tawaf')
+  const [tawaf, setTawaf] = useStored('n.tawaf', 0)
+  const [sai, setSai] = useStored('n.sai', 0)
+  const [n, setN] = mode === 'sai' ? [sai, setSai] : [tawaf, setTawaf]
+  const [armed, setArmed] = useState(false)
+  const timer = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const tap = () => { if (n < 7) { setN(n + 1); navigator.vibrate?.(n === 6 ? [60, 60, 140] : 25) } }
+  const reset = () => {
+    clearTimeout(timer.current)
+    if (armed) { setN(0); setArmed(false) }
+    else { setArmed(true); timer.current = window.setTimeout(() => setArmed(false), 3000) }
+  }
+  const pick = (m: 'tawaf' | 'sai') => { setMode(m); setArmed(false); clearTimeout(timer.current) }
+
+  const hint = n >= 7 ? 'Complete. Alhamdulillah'
+    : mode === 'tawaf' ? (n === 0 ? 'Start at the Black Stone' : n < 3 ? 'Men: brisk walk' : 'Walk normally')
+    : (n % 2 === 0 ? 'Safa → Marwah' : 'Marwah → Safa')
+
+  return <div className="ctr">
+    <div className="seg">
+      <button className={mode === 'tawaf' ? 'on' : ''} onClick={() => pick('tawaf')}>Tawaf</button>
+      <button className={mode === 'sai' ? 'on' : ''} onClick={() => pick('sai')}>Sa‘i</button>
+    </div>
+    <div className="ring">
+      <svg viewBox="0 0 200 200">
+        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e9c98f" /><stop offset="1" stopColor="#8fe3cf" /></linearGradient></defs>
+        {Array.from({ length: 7 }, (_, i) => <circle key={i} cx="100" cy="100" r="86" stroke={i < n ? 'url(#rg)' : '#233130'} strokeDasharray={`${SEG} ${C - SEG}`} strokeDashoffset={-i * C / 7 - GAP / 2} />)}
+      </svg>
+      <button className="tap" aria-label="Add one round" onClick={tap}>
+        <small>{mode === 'tawaf' ? 'Round' : 'Length'}</small><b>{n}</b><small>of 7</small>
+        <span>{hint}</span>
+      </button>
+    </div>
+    <p className="msg">{n >= 7 ? (mode === 'tawaf' ? 'Now pray two rak‘ah and drink Zamzam.' : 'Sa‘i done. Next: halq or taqsir.') : 'Tap the circle after each round.'}</p>
+    <div className="ctrl">
+      <button className="btn ghost" onClick={() => setN(Math.max(0, n - 1))}>Undo</button>
+      <button className="btn ghost" onClick={reset}>{armed ? 'Tap again' : 'Reset'}</button>
+    </div>
+  </div>
+}

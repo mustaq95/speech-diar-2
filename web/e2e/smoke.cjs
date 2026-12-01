@@ -14,13 +14,16 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
     const page = await browser.newPage({ viewport, ignoreHTTPSErrors: true })
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
-    page.on('console', m => { if (m.type() === 'error' && !/api\/weather/.test(m.text())) errors.push(m.text()) })
+    // Weather may be unavailable (no network locally); the app then shows typical values. Any other failed request is a bug.
+    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()) })
+    page.on('response', r => { if (r.status() >= 400 && !/\/api\/weather/.test(r.url())) errors.push(`${r.status()} ${r.url()}`) })
     const at = (q, hash) => `${base}?now=${encodeURIComponent(q)}#/${hash}`
     const snap = async v => shots && page.screenshot({ path: `${shots}/${name}-${v}.png` })
 
     // Today, 20:40 in Abu Dhabi on 1 Dec: check-in is "Now", the flight is next.
     await page.goto(at('2026-12-01T20:40:00+04:00', 'today'), { waitUntil: 'networkidle' })
     await page.waitForSelector('#v-today .status')
+    check(await page.$eval('#v-today', e => e.clientHeight) > viewport.height * 0.6, `${name}: screen area is squashed`)
     check((await page.textContent('#clock')).includes('Abu Dhabi, Tue 1 Dec'), `${name}: header clock`)
     check(/Ihram on/.test(await page.textContent('#v-today h1')), `${name}: today headline`)
     const st = await page.$$eval('#v-today .it .st', els => els.map(e => e.textContent))
@@ -54,6 +57,11 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
     const n0 = await page.locator('#v-plan .it').count()
     await page.fill('input[placeholder="Add to this day"]', 'Smoke test item'); await page.click('#v-plan form button')
     check(await page.locator('#v-plan .it').count() === n0 + 1, `${name}: add plan item`)
+    await page.click('.days button:nth-child(5)'); await page.click('.days button:nth-child(4)')
+    check(/Smoke test item/.test(await page.textContent('#v-plan')), `${name}: item lost after switching days`)
+    await page.click('.days button:nth-child(5)')
+    check(!/Smoke test item/.test(await page.textContent('#v-plan')), `${name}: item leaked into another day`)
+    await page.click('.days button:nth-child(4)')
     await page.click('#v-plan .del >> nth=-1')
     check(await page.locator('#v-plan .it').count() === n0, `${name}: delete plan item`)
     await snap('plan')

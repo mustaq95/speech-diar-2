@@ -1,0 +1,4 @@
+api/test_*.py
+web/e2e/
+docs/
+*.html
