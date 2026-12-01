@@ -30,6 +30,7 @@ export default function SyncPanel({ onClose }: { onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null), codeEl = useRef<HTMLParagraphElement>(null), linkEl = useRef<HTMLParagraphElement>(null)
   const [input, setInput] = useState(''), [bad, setBad] = useState(false), [copied, setCopied] = useState('')
   const link = s.code ? `${location.origin}/?trip=${s.code}` : ''
+  const opened = useRef(Date.now()) // iPhone can deliver the opening tap to the backdrop that just appeared under the finger; ignore it
 
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
@@ -59,11 +60,15 @@ export default function SyncPanel({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="sheet-bg" onClick={e => e.target === e.currentTarget && onClose()} onKeyDown={keys}>
+    <div className="sheet-bg" onClick={e => e.target === e.currentTarget && Date.now() - opened.current > 500 && onClose()} onKeyDown={keys}>
       <div className="sheet" ref={box} role="dialog" aria-modal="true" aria-labelledby="sync-title">
         <h3 id="sync-title">Sync between phones</h3>
         {s.enabled === false ? (
-          <p>Sync isn't set up on the server yet. Your changes are saved on this phone.</p>
+          <>
+            <p>Sync isn't switched on yet, so each phone keeps its own copy. Everything you add is saved on this phone.</p>
+            <p className="lbl">To switch it on (once, about 2 minutes): in Vercel open the umrah-pass project, then Storage › Create Database › Upstash for Redis, and connect it to umrah-pass.</p>
+            <button className="btn ghost" onClick={onClose}>Close</button>
+          </>
         ) : !s.code ? (
           <>
             <p>Share one trip code so your plan, packing list and Umrah progress stay the same on both phones.</p>

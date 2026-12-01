@@ -18,7 +18,7 @@ function measure() {
     ['Safe areas (top / bottom / left / right)', safe],
     ['App box (top → bottom)', app ? `${Math.round(app.top)} → ${Math.round(app.bottom)}` : '–'],
     ['Tab bar (top → bottom)', tabs ? `${Math.round(tabs.top)} → ${Math.round(tabs.bottom)}` : '–'],
-    ['Lifted-window fix on', String(document.documentElement.classList.contains('ios-lifted'))],
+    ['Window gap fixed', getComputedStyle(document.documentElement).getPropertyValue('--lift').trim() || '0px'],
     ['Pixel ratio', String(devicePixelRatio)],
     ['Browser', navigator.userAgent.replace(/^Mozilla\/5\.0 /, '')],
   ]
