@@ -21,7 +21,7 @@ describe('time logic', () => {
   })
   it('marks plan items done / now / next', () => {
     expect(states('2026-12-01', '2026-12-01T20:40:00+04:00')).toEqual(['Done', 'Now', 'In 2h 55m'])
-    expect(states('2026-12-05', '2026-12-05T11:00:00+03:00')).toEqual(['Done', 'Done', 'In 4h 35m', '-'])
+    expect(states('2026-12-05', '2026-12-05T11:00:00+03:00')).toEqual(['Done', 'Done', 'In 4h 13m', '-'])
     expect(states('2026-12-04', '2026-12-05T11:00:00+03:00')).toEqual(['past', 'past', 'past'])
   })
   it('fills the milestone headline', () => {

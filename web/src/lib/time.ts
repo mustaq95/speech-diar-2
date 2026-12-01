@@ -1,5 +1,6 @@
 // Pure time logic. Every function takes `now` so it can be tested and previewed (?now=ISO).
 import { DAYS, FLIGHTS, MILESTONES, type Milestone, type PlanItem } from '../data/trip'
+import { cityOnDay, prayerTimes, type PrayerName } from './prayer'
 
 export const DUBAI = 'Asia/Dubai'
 export const RIYADH = 'Asia/Riyadh'
@@ -26,16 +27,21 @@ export function todayId(now: Date): string {
 
 export const dayTz = (id: string) => (id === DAYS[0].id ? DUBAI : RIYADH)
 
-// shortcut: prayer-word times are approximate for early December; replace with computed prayer times when that feature lands.
-const APPROX: Record<string, number> = { Fajr: 325, 'After Fajr': 375, Morning: 540, Day: 780, Midday: 750, Slot: 600, Asr: 935, Maghrib: 1060, Evening: 1110, Night: 1260 }
+// Rough start minutes for plan words that are not prayers.
+const APPROX: Record<string, number> = { Morning: 540, Day: 780, Midday: 750, Slot: 600, Evening: 1110, Night: 1260 }
+// Prayer words: [prayer, minutes after it], using that day's computed times.
+const PRAYER_WORD: Record<string, [PrayerName, number]> = { Fajr: ['Fajr', 0], 'After Fajr': ['Fajr', 30], Dhuhr: ['Dhuhr', 0], Asr: ['Asr', 0], Maghrib: ['Maghrib', 0], Isha: ['Isha', 0] }
 const ABU_DHABI_LOCAL = new Set(['2026-12-07|16:55']) // landing time printed in Abu Dhabi time
 
 /** Start minute of each item on the day's own clock, or null when the time is unknown. */
 export function startMinutes(dayId: string, items: PlanItem[]): (number | null)[] {
+  const times = (city: ReturnType<typeof cityOnDay>) => Object.fromEntries(prayerTimes(city, dayId).map(p => [p.name, minutesOfDay(p.at, dayTz(dayId))]))
+  const pray = times(cityOnDay(dayId))
+  if (dayId === '2026-12-05') pray.Fajr = times('mk').Fajr // travel day: Fajr and the farewell Tawaf are still in Makkah
   let prev: number | null = null
   return items.map(({ time }) => {
-    const t = time.trim(), m = t.match(/(\d{1,2}):(\d{2})/)
-    let v: number | null = m ? +m[1] * 60 + +m[2] : t in APPROX ? APPROX[t] : t === 'After' && prev != null ? prev + 45 : null
+    const t = time.trim(), m = t.match(/(\d{1,2}):(\d{2})/), w = PRAYER_WORD[t]
+    let v: number | null = m ? +m[1] * 60 + +m[2] : w ? pray[w[0]] + w[1] : t in APPROX ? APPROX[t] : t === 'After' && prev != null ? prev + 45 : null
     if (v != null && ABU_DHABI_LOCAL.has(`${dayId}|${t}`)) v -= 60
     if (v != null) prev = v
     return v

@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import PlanList from '../components/PlanList'
+import PrayerStrip from '../components/PrayerStrip'
 import { CITY_NAME, DAYS, LIVE_FORECAST, type Day } from '../data/trip'
 import { useNow, useStored } from '../lib/hooks'
+import { cityOnDay } from '../lib/prayer'
 import { todayId } from '../lib/time'
 import { useWeather, weatherFor, type WeatherResponse } from '../lib/weather'
 
@@ -22,6 +24,7 @@ function DayPlan({ d, now, live }: { d: Day; now: Date; live: WeatherResponse | 
     <>
       <div className="dayhd"><div><p className="lbl">{d.city}</p><h2>{d.title}</h2></div><span className="ar" lang="ar">{d.ar}</span></div>
       <div className="wxrow">{wx.map(w => <a key={w.city} className="wxp" href={LIVE_FORECAST[w.city]} target="_blank" rel="noopener" style={{ textDecoration: 'none', color: 'inherit' }}>{w.icon} {w.max}° / {w.min}° <span>{CITY_NAME[w.city]}</span></a>)}</div>
+      <div><p className="lbl" style={{ marginBottom: 6 }}>Prayer times, {CITY_NAME[cityOnDay(d.id)]}</p><PrayerStrip city={cityOnDay(d.id)} dayId={d.id} now={now} /></div>
       <p className="tip">{tip(Math.max(...wx.map(w => w.max)))}</p>
       <div className="tile list">
         <PlanList dayId={d.id} items={items} now={now} onDelete={i => setItems(p => p.filter((_, j) => j !== i))} />

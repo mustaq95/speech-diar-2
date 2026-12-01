@@ -1,10 +1,13 @@
 import PlanList from '../components/PlanList'
+import PrayerStrip from '../components/PrayerStrip'
 import { CITY_NAME, DAYS, FLIGHTS, LIVE_FORECAST, type PlanItem } from '../data/trip'
 import { useNow, useStored } from '../lib/hooks'
+import { CITY, cityOnDay, nextPrayer } from '../lib/prayer'
 import { dayLabel, hm, nextMilestone, splitSeconds, todayId, tzOfAirport } from '../lib/time'
 import { useWeather, weatherFor } from '../lib/weather'
 
 const noon = (id: string) => id + 'T12:00:00+03:00'
+const inTime = (s: number) => { const m = Math.ceil(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m` }
 
 // Keyed by day so useStored reads the new day's key after midnight instead of writing the old list into it.
 function TodayPlan({ id, items, now }: { id: string; items: PlanItem[]; now: Date }) {
@@ -17,6 +20,7 @@ export default function Today() {
   const w = weatherFor(id, d.weather, useWeather())[0]
   const [rites] = useStored('rites', [] as number[])
   const m = nextMilestone(now)
+  const np = nextPrayer(now), pc = np?.city ?? cityOnDay(id)
   return (
     <>
       <div className="status">
@@ -37,6 +41,13 @@ export default function Today() {
           <a className="qa" href="#/count"><span className="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="9" strokeDasharray="4 3" /></svg></span><span>Counter<small>Tawaf and Sa‘i</small></span></a>
           <a className="qa" href="#/umrah"><span className="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 9l8-4 8 4v10H4z" /></svg></span><span>Rites<small>{rites.length} of 6 done</small></span></a>
         </div>
+      </div>
+      <div className="tile prayer">
+        <div className="hd">
+          <p className="lbl">Prayer times, {CITY_NAME[pc]}</p>
+          <p className="np">{np ? <>{np.name} at {hm(np.at, CITY[pc].tz)}<small>, in {inTime(np.secondsLeft)}</small></> : 'In the air'}</p>
+        </div>
+        <PrayerStrip city={pc} dayId={id} now={now} />
       </div>
       <div className="tile flights">
         <div className="hd"><p className="lbl">Flights</p><span className="badge">Confirmed</span></div>
