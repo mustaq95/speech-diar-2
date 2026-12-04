@@ -1,6 +1,6 @@
 import PlanList from '../components/PlanList'
 import PrayerStrip from '../components/PrayerStrip'
-import { CITY_NAME, DAYS, FLIGHTS, LIVE_FORECAST, type PlanItem } from '../data/trip'
+import { CITY_NAME, DAYS, FLIGHTS, LIVE_FORECAST, RITES, type PlanItem } from '../data/trip'
 import { useNow } from '../lib/hooks'
 import { useSynced } from '../lib/sync'
 import { CITY, cityOnDay, nextPrayer } from '../lib/prayer'
@@ -39,7 +39,7 @@ export default function Today() {
         </div>
         <div className="quick">
           <a className="qa" href="#/count"><span className="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="9" strokeDasharray="4 3" /></svg></span><span>Counter<small>Tawaf and Sa‘i</small></span></a>
-          <a className="qa" href="#/umrah"><span className="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 9l8-4 8 4v10H4z" /></svg></span><span>Rites<small>{rites.length} of 6 done</small></span></a>
+          <a className="qa" href="#/umrah"><span className="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 9l8-4 8 4v10H4z" /></svg></span><span>Rites<small>{rites.length} of {RITES.length} done</small></span></a>
         </div>
       </div>
       <div className="tile prayer">

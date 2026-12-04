@@ -29,13 +29,56 @@ SECTIONS = [
     ("sai-safa", 104, "of mount", "Translation:"),
     ("sai-descend", 109, "when descending", "Translation:"),
     ("sai-green", 110, "between green marks", "Translation:"),
+    # Madinah: Salam at the blessed grave, Al-Baqi', I'tikaf, farewell.
+    ("md-nabi", 178, "also contrary to Sunna", "Salām be upon you O Prophet"),
+    ("md-abubakr", 179, "Salām to him in these words", "Salām be upon you, O the successor"),
+    ("md-umar", 179, "Salām to Sayyidunā Fārūq", "Salām be upon you, O the chief"),
+    ("md-both", 180, "Ṣiddīq Akbar and Fārūq", "Salām be upon both"),
+    ("md-itikaf", 184, "is as follows:", "Translation:"),
+    ("md-baqi", 187, "Salām to those buried", "Salām be upon you, O the believers"),
+    ("md-farewell", 188, "Al-Wada’ Yā", "Al-Wadā’ Tājdār"),
 ]
+# Short du'as printed inside a sentence (no block to crop): the Arabic is typed here instead.
+INLINE = {
+    "md-enter": (175, "اَلصَّلٰوةُ وَالسَّلَامُ عَلَيْكَ يَا رَسُوْلَ اللّٰهِ · بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ"),
+    "md-shafaah": (178, "اَسْئَلُكَ الشَّفَاعَةَ يَا رَسُوْلَ اللّٰهِ"),
+}
 # Short du'as the book gives without a translation next to them.
 GIVEN = {
     "tawaf-start": ("Bismillāhi wal-ḥamdu lillāhi wallāhu akbar, waṣ-ṣalātu was-salāmu ‘alā rasūlillāh",
                     "In the name of Allah, all praise is for Allah, Allah is the Greatest, and blessings and peace be upon the Messenger of Allah."),
     "tawaf-yemeni": ("Rabbanā ātinā fi d-dunyā ḥasanatan wa fi l-ākhirati ḥasanatan wa qinā ‘adhāba n-nār",
                      "Our Rab! Grant us good in this world and good in the Hereafter and save us from the torment of hell-fire."),
+    # Madinah: transliteration added here; English is the book's (the farewell has none in the book, so it is ours).
+    "md-enter": ("Aṣ-ṣalātu was-salāmu ‘alayka yā Rasūlallāh … Bismillāhi r-Raḥmāni r-Raḥīm",
+                 "Blessings and peace be upon you, O Messenger of Allah. (Pause a little, as if asking his permission to enter.) In the name of Allah, the Most Gracious, the Most Merciful. Then step in with your right foot."),
+    "md-shafaah": ("As’aluka sh-shafā‘ata yā Rasūlallāh", "I am begging you for intercession, Yā Rasūlallāh ﷺ."),
+    "md-nabi": ("As-salāmu ‘alayka ayyuha n-Nabiyyu wa raḥmatullāhi wa barakātuh. As-salāmu ‘alayka yā Rasūlallāh. As-salāmu ‘alayka yā khayra khalqillāh. "
+                "As-salāmu ‘alayka yā shafī‘a l-mudhnibīn. As-salāmu ‘alayka wa ‘alā ālika wa aṣḥābika wa ummatika ajma‘īn",
+                "Salām be upon you O Prophet ﷺ and Allah’s mercy and blessings! Salām be upon you O Rasūl of Allah ﷺ! Salām be upon you O the best of Allah’s creation! "
+                "Salām be upon you O the one who will intercede for the sinners! Salām be upon you, upon your family, upon your companions and upon your entire Ummah!"),
+    "md-abubakr": ("As-salāmu ‘alayka yā khalīfata Rasūlillāh. As-salāmu ‘alayka yā wazīra Rasūlillāh. As-salāmu ‘alayka yā ṣāḥiba Rasūlillāhi fi l-ghār, wa raḥmatullāhi wa barakātuh",
+                   "Salām be upon you, O the successor of the Holy Prophet! Salām be upon you, O the vicegerent of the Holy Prophet! Salām be upon you, O the companion of the Holy Prophet in the cave Thawr! May mercies and blessings from Allah be upon you!"),
+    "md-umar": ("As-salāmu ‘alayka yā amīra l-mu’minīn. As-salāmu ‘alayka yā mutammima l-arba‘īn. As-salāmu ‘alayka yā ‘izza l-Islāmi wa l-muslimīn, wa raḥmatullāhi wa barakātuh",
+                "Salām be upon you, O the chief of the believers! Salām be upon you, O the one who completes the forty! O the one who is the dignity of Islam and the Muslims! May Salām, Allah’s mercy and blessings be upon you!"),
+    "md-both": ("As-salāmu ‘alaykumā yā khalīfatay Rasūlillāh. As-salāmu ‘alaykumā yā wazīray Rasūlillāh. As-salāmu ‘alaykumā yā ḍajī‘ay Rasūlillāhi wa raḥmatullāhi wa barakātuh. "
+                "As’alukumā sh-shafā‘ata ‘inda Rasūlillāhi ṣallallāhu ta‘ālā ‘alayhi wa ‘alaykumā wa bāraka wa sallam",
+                "Salām be upon both of you, O the successors of the Holy Prophet! Salām be upon both of you, O the vicegerents of the Holy Prophet! Salām, Allah’s mercy and blessings be upon both of you "
+                "who are resting beside the Holy Prophet ﷺ! I beg both of you to intercede with the Holy Prophet ﷺ for me. May Allah send Ṣalāt, Salām and blessings upon him and both of you!"),
+    "md-itikaf": ("Nawaytu sunnata l-i‘tikāf", "I make the intention of Sunnah I’tikāf."),
+    "md-baqi": ("As-salāmu ‘alaykum dāra qawmin mu’minīn, fa-innā in shā’ Allāhu bikum lāḥiqūn. Allāhumma-ghfir li-ahli l-Baqī‘i l-gharqad. Allāhumma-ghfir lanā wa lahum",
+                "Salām be upon you, O the believers living here. If Allah wills, we are about to meet you. O Allah, forgive those buried in Baqī‘. O Allah, forgive us and them."),
+    "md-farewell": ("Al-wadā‘u yā Rasūlallāh (×3). Al-firāqu yā Rasūlallāh (×3). Al-firāqu yā Ḥabīballāh, al-firāqu yā Nabiyyallāh, al-amānu yā Ḥabīballāh. "
+                    "Lā ja‘alahu llāhu ta‘ālā ākhira l-‘ahdi minka wa lā min ziyāratika wa lā mina l-wuqūfi bayna yadayka illā min khayrin wa ‘āfiyatin wa ṣiḥḥatin wa salāmah. "
+                    "In ‘ishtu in shā’ Allāhu ta‘ālā ji’tuk, wa in muttu fa-awda‘tu ‘indaka shahādatī wa amānatī wa ‘ahdī wa mīthāqī min yawminā hādhā ilā yawmi l-qiyāmah, "
+                    "wa hiya shahādatu an lā ilāha illallāhu waḥdahu lā sharīka lah, wa ashhadu anna Muḥammadan ‘abduhu wa rasūluh. "
+                    "Subḥāna rabbika rabbi l-‘izzati ‘ammā yaṣifūn, wa salāmun ‘ala l-mursalīn, wa l-ḥamdu lillāhi rabbi l-‘ālamīn. Āmīn, āmīn, āmīn, yā Rabba l-‘ālamīn, bi-ḥaqqi Ṭā-Hā wa Yā-Sīn",
+                    "Farewell, O Messenger of Allah (three times). Parting, O Messenger of Allah (three times). Parting, O Beloved of Allah; parting, O Prophet of Allah; safety, O Beloved of Allah. "
+                    "May Allah not make this my last time with you, nor my last visit, nor my last standing before you, except with goodness, well-being, health and safety. "
+                    "If I live, Allah willing, I will come to you again; and if I die, I leave with you my testimony, my trust, my covenant and my pledge from this day until the Day of Judgement: "
+                    "that there is no god but Allah alone, without partner, and I testify that Muhammad is His servant and His Messenger. Glorified is your Lord, the Lord of Honour, above what they describe; "
+                    "peace be upon the Messengers; and all praise is for Allah, Lord of the worlds. Amin, amin, amin, O Lord of the worlds, by the right of Ṭā-Hā and Yā-Sīn. "
+                    "(The book gives no English for this one; this translation is the app’s.)"),
 }
 
 
@@ -143,6 +186,9 @@ def main():
         nth = sum(1 for w in words(p) if w[4].startswith("Translation:") and end and w[1] < end[0])
         items[sid] = {"page": page, "imgs": imgs, "en": en or translation(p, nth), **({"tr": tr} if tr else {})}
         print(f"{sid}: {len(imgs)} image(s), pages {page}-{p}, translation {len(items[sid]['en'])} chars")
+    for sid, (page, ar) in INLINE.items():
+        tr, en = GIVEN[sid]
+        items[sid] = {"page": page, "imgs": [], "ar": ar, "tr": tr, "en": en}
     with open(os.path.join(ROOT, "web", "public", "books", "duas.json"), "w", encoding="utf-8") as f:
         json.dump(items, f, ensure_ascii=False, indent=1)
 

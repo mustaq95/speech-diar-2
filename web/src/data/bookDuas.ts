@@ -1,5 +1,5 @@
 // Du'as cut from Rafiq-ul-Haramayn by scripts/build_duas.py (Arabic as printed, book's English). Not in the repo.
-export type BookDua = { id: string; title: string; when: string; page: number; imgs: { src: string; w: number; h: number }[]; en: string; tr?: string }
+export type BookDua = { id: string; title: string; when: string; page: number; imgs: { src: string; w: number; h: number }[]; en: string; tr?: string; ar?: string }
 export type BookDuas = Record<string, Omit<BookDua, 'id' | 'title' | 'when'>>
 
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh']
@@ -10,6 +10,15 @@ const LABEL: Record<string, [string, string]> = {
   'sai-safa': ['Du‘a of mount Safa', 'On Safa and on Marwah, facing the Ka‘bah, hands raised like for du‘a'],
   'sai-descend': ['Descending from Safa or Marwah', 'When you come down from Safa or Marwah'],
   'sai-green': ['Between the green marks', 'Between the green marks: men walk briskly, women walk'],
+  'md-enter': ['Entering Masjid an-Nabawi', 'At the gate (the book prefers Bab al-Baqi‘), then step in with the right foot'],
+  'md-itikaf': ['Intention of I‘tikaf', 'Each time you enter the Masjid'],
+  'md-nabi': ['Salam to the Prophet ﷺ', 'Facing the golden grille, about two yards back, in a soft voice'],
+  'md-shafaah': ['Asking for intercession', 'After the Salam, then make your own du‘as'],
+  'md-abubakr': ['Salam to Abu Bakr al-Siddiq', 'Half a yard to the right, at the small opening'],
+  'md-umar': ['Salam to Umar al-Faruq', 'Another half a yard to the right, at the last opening'],
+  'md-both': ['Salam to both together', 'A hand-span back to the left, between the two openings'],
+  'md-baqi': ['Salam at Al-Baqi‘', 'From outside the boundary, facing the graves'],
+  'md-farewell': ['Farewell to Madinah', 'On your last visit, before you leave'],
 }
 
 let cache: BookDuas | null = null
@@ -30,11 +39,14 @@ const pick = (all: BookDuas, id: string): BookDua | null => {
   return { id, title, when, ...d }
 }
 
+export type Group = { heading: string; duas: BookDua[] }
+/** Named groups of book du'as, in order; ids the data lacks are skipped and empty groups dropped. */
+export const groups = (all: BookDuas, spec: [string, string[]][]): Group[] =>
+  spec.map(([heading, ids]) => ({ heading, duas: ids.map(id => pick(all, id)).filter((d): d is BookDua => !!d) })).filter(g => g.duas.length)
+
 /** Common du'as first (said every round), then the round's own; empty groups are dropped. */
 export function duasForRound(all: BookDuas, mode: 'tawaf' | 'sai', round: number) {
-  const group = (heading: string, ids: string[]) => ({ heading, duas: ids.map(id => pick(all, id)).filter((d): d is BookDua => !!d) })
-  const out = mode === 'tawaf'
-    ? [group('Every round', ['tawaf-start', 'tawaf-yemeni']), group(`Round ${round}`, [`tawaf-${round}`])]
-    : [group(`Length ${round}: ${round % 2 ? 'Safa → Marwah' : 'Marwah → Safa'}`, [...(round === 1 ? ['sai-safa-verse'] : []), 'sai-safa', 'sai-descend', 'sai-green'])]
-  return out.filter(g => g.duas.length)
+  return groups(all, mode === 'tawaf'
+    ? [['Every round', ['tawaf-start', 'tawaf-yemeni']], [`Round ${round}`, [`tawaf-${round}`]]]
+    : [[`Length ${round}: ${round % 2 ? 'Safa → Marwah' : 'Marwah → Safa'}`, [...(round === 1 ? ['sai-safa-verse'] : []), 'sai-safa', 'sai-descend', 'sai-green']]])
 }

@@ -6,9 +6,9 @@ export type PlanItem = { time: string; title: string; note?: string; key?: boole
 export type TypicalWeather = { city: CityKey; icon: string; max: number; min: number }
 export type Day = { id: string; title: string; city: string; ar: string; weather: TypicalWeather[]; items: PlanItem[] }
 export type Milestone = { at: string; phase: string; headline: string; until: string }
-export type Dua = { when: string; ar: string; tr: string; en: string }
+export type Dua = { when: string; ar: string; tr: string; en: string; ref?: string }
 export type Who = 'm' | 'g'
-export type Rite = { title: string; sub: string; points: { who?: Who; text: string }[]; duas?: string[] }
+export type Rite = { title: string; sub: string; points: { who?: Who; text: string }[]; duas?: string[]; book?: [string, string[]][] }
 
 export const TRAVELLERS = { m: 'Mustaq', g: 'Ghuncha' } as const
 
@@ -87,6 +87,11 @@ export const DUAS: Record<string, Dua> = {
   dhikr: { when: 'While walking: any du‘a, in any language', ar: 'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ', tr: 'Subḥānallāh, walḥamdu lillāh, wa lā ilāha illallāh, wallāhu akbar', en: 'Glory be to Allah, all praise is for Allah, there is no god but Allah, and Allah is the Greatest.' },
   safaMarwah: { when: 'On Safa and on Marwah, facing the Ka‘bah: say it three times, with your own du‘a in between', ar: 'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ', tr: 'Allāhu akbar, Allāhu akbar, Allāhu akbar. Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa huwa ‘alā kulli shay’in qadīr. Lā ilāha illallāhu waḥdah, anjaza wa‘dah, wa naṣara ‘abdah, wa hazamal-aḥzāba waḥdah', en: 'Allah is the Greatest (three times). There is no god but Allah alone, without partner; His is the dominion and His is the praise, and He has power over all things. There is no god but Allah alone; He fulfilled His promise, gave victory to His servant, and alone defeated the confederates.' },
   milayn: { when: 'Between the green lights (men walk briskly)', ar: 'رَبِّ اغْفِرْ وَارْحَمْ، إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ', tr: 'Rabbighfir warḥam, innaka antal-a‘azzul-akram', en: 'My Lord, forgive and have mercy. You are the Most Mighty, the Most Generous.' },
+  enterMasjid: { when: 'Entering the Masjid, right foot first', ar: 'بِسْمِ اللَّهِ وَالسَّلَامُ عَلَىٰ رَسُولِ اللَّهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', tr: 'Bismillāh, was-salāmu ‘alā Rasūlillāh. Allāhumma-ftaḥ lī abwāba raḥmatik', en: 'In the name of Allah, and peace be upon the Messenger of Allah. O Allah, open for me the doors of Your mercy.', ref: 'Sahih Muslim 713; Ibn Majah 771' },
+  salamNabi: { when: 'At the Prophet’s grave ﷺ, then a step to the right for Abu Bakr, then another for Umar', ar: 'السَّلَامُ عَلَيْكَ يَا رَسُولَ اللَّهِ · السَّلَامُ عَلَيْكَ يَا أَبَا بَكْرٍ · السَّلَامُ عَلَيْكَ يَا عُمَرُ', tr: 'As-salāmu ‘alayka yā Rasūlallāh · As-salāmu ‘alayka yā Abā Bakr · As-salāmu ‘alayka yā ‘Umar', en: 'Peace be upon you, O Messenger of Allah. Peace be upon you, O Abu Bakr. Peace be upon you, O Umar. Keep it short and soft, then move on.', ref: 'What Ibn Umar said there (Muwatta Malik); he greeted Umar as “my father”' },
+  salawat: { when: 'Salawat: any time, and when you see the Green Dome', ar: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ', tr: 'Allāhumma ṣalli ‘alā Muḥammadin wa ‘alā āli Muḥammad, kamā ṣallayta ‘alā Ibrāhīma wa ‘alā āli Ibrāhīm, innaka Ḥamīdun Majīd. Allāhumma bārik ‘alā Muḥammadin wa ‘alā āli Muḥammad, kamā bārakta ‘alā Ibrāhīma wa ‘alā āli Ibrāhīm, innaka Ḥamīdun Majīd', en: 'O Allah, send blessings on Muhammad and the family of Muhammad, as You sent blessings on Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious.', ref: 'Sahih al-Bukhari 3370' },
+  leaveMasjid: { when: 'Leaving the Masjid, left foot first', ar: 'بِسْمِ اللَّهِ وَالسَّلَامُ عَلَىٰ رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ', tr: 'Bismillāh, was-salāmu ‘alā Rasūlillāh. Allāhumma innī as’aluka min faḍlik', en: 'In the name of Allah, and peace be upon the Messenger of Allah. O Allah, I ask You of Your bounty.', ref: 'Sahih Muslim 713; Ibn Majah 771' },
+  baqi: { when: 'At Al-Baqi‘ (or any graveyard)', ar: 'السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ بِكُمْ لَلَاحِقُونَ، نَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ', tr: 'As-salāmu ‘alaykum ahla d-diyāri mina l-mu’minīna wa l-muslimīn, wa innā in shā’ Allāhu bikum la-lāḥiqūn, nas’alu llāha lanā wa lakumu l-‘āfiyah', en: 'Peace be upon you, believers and Muslims who dwell here. We will join you, if Allah wills. We ask Allah for well-being for us and for you.', ref: 'Sahih Muslim 975' },
   safa: { when: 'Approaching Safa', ar: 'إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ · أَبْدَأُ بِمَا بَدَأَ اللَّهُ بِهِ', tr: 'Inna ṣ-Ṣafā wa l-Marwata min sha‘ā’iri llāh. Abda’u bimā bada’a llāhu bih', en: 'Safa and Marwah are among the symbols of Allah. I begin with what Allah began with.' },
 }
 
@@ -121,6 +126,18 @@ export const RITES: Rite[] = [
     { who: 'm', text: 'Shave the head (best) or trim all over.' },
     { who: 'g', text: 'Cut a fingertip’s length from the ends.' },
     { text: 'Umrah mubarak. 🤍' },
+  ] },
+  { title: 'Madinah', sub: 'Masjid an-Nabawi and Salam to the Prophet ﷺ', duas: ['enterMasjid', 'salamNabi', 'salawat', 'baqi', 'leaveMasjid'], book: [
+    ['Entering the Masjid', ['md-enter', 'md-itikaf']],
+    ['At the blessed grave', ['md-nabi', 'md-shafaah', 'md-abubakr', 'md-umar', 'md-both']],
+    ['Al-Baqi‘', ['md-baqi']],
+    ['Leaving Madinah', ['md-farewell']],
+  ], points: [
+    { text: 'Visiting Madinah is not part of Umrah, but a prayer in this Masjid is better than a thousand elsewhere (al-Bukhari 1190).' },
+    { text: 'Pray two rak‘ah when you arrive. The Rawdah needs a slot booked in the Nusuk app.' },
+    { who: 'm', text: 'For the Salam, walk with the line past the grave: speak softly, don’t stop or push.' },
+    { who: 'g', text: 'The women’s Rawdah slot is separate in Nusuk. The front of the grave is usually not open to women, so send your Salam and salawat from where you are: “they reach me wherever you are” (Abu Dawud 2042).' },
+    { text: 'Masjid Quba: make wudu before you go and pray two rak‘ah; the reward is like an Umrah (Ibn Majah 1412).' },
   ] },
 ]
 

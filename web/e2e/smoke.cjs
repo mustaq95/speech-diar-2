@@ -43,9 +43,19 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
     // Umrah: Next without marking done, then mark and undo.
     await page.click('.tabs a[href="#/umrah"]')
     await page.click('text=Next')
-    check(/Step 2 of 6/.test(await page.textContent('.stepcard')), `${name}: Next did not move on`)
+    check(/Step 2 of 7/.test(await page.textContent('.stepcard')), `${name}: Next did not move on`)
     await page.click('text=Mark as done'); check(/Done/.test(await page.textContent('.stepcard .n')), `${name}: mark done`)
     await page.click('text=Undo done'); await snap('umrah')
+    // Madinah step: the book's Salam du'as (Arabic image + transliteration), or the Sunnah ones with their sources.
+    await page.locator('button[aria-label="Step 7: Madinah"]:visible, .steplist button:has-text("Madinah"):visible').first().click()
+    await page.waitForSelector('.stepcard .bdua img')
+    check((await page.textContent('.stepcard')).includes('As-salāmu ‘alayka ayyuha n-Nabiyyu'), `${name}: book Salam to the Prophet`)
+    check(await page.locator('.stepcard .bdua').count() === 9, `${name}: Madinah book du'as (${await page.locator('.stepcard .bdua').count()})`)
+    await snap('madinah-book')
+    await page.click('.stepcard .dsrc >> text=Sunnah only')
+    check(await page.locator('.stepcard .bdua').count() === 0 && (await page.textContent('.stepcard')).includes('Sahih Muslim 975'), `${name}: Madinah Sunnah du'as`)
+    await snap('madinah-sunnah')
+    await page.click('.stepcard .dsrc >> text=Book’s du‘as')
 
     // Count: caps at 7.
     await page.click('.tabs a[href="#/count"]')
