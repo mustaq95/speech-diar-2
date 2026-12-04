@@ -56,6 +56,13 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
         st.remove(); return hits
       })
       check(quirk.every(Boolean), `${name} ${tab}: page shows below the tab bar when iOS lifts it (${quirk})`)
+      // The other iOS quirk (iPhone 15 Pro, iOS 18 home screen): 100% height is the window minus the status bar. The app must still fill it.
+      const short = await page.evaluate(() => {
+        const st = document.createElement('style'); st.textContent = 'html,body{height:calc(100% - 59px)!important}'; document.head.append(st)
+        const gap = Math.round(innerHeight - document.querySelector('.app').getBoundingClientRect().bottom)
+        st.remove(); return gap
+      })
+      check(short === 0, `${name} ${tab}: app ends ${short}px above the window when iOS shortens the page`)
       if (shots && name === 'iPhone SE') await page.screenshot({ path: `${shots}/se-${tab}.png` })
     }
     check(!errors.length, `${name}: page errors ${errors}`)

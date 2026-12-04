@@ -12,6 +12,7 @@ p,h1,h2,h3,ul{margin:0}
   --r:28px;
 }
 html,body,#root{height:100%}
+#root{position:fixed;inset:0;height:auto} /* iPhone home-screen apps can make 100% height the screen minus the status bar; fixed boxes get the whole window */
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased;overflow:hidden}
 button{font:inherit;color:inherit}
