@@ -387,8 +387,9 @@ header::before{content:"";position:absolute;z-index:-1;top:calc(-1 * var(--sat))
   background:linear-gradient(180deg,rgba(11,17,16,.7),rgba(11,17,16,.52));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);
   box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)}
 main{grid-row:1/3;grid-column:1}
-.view{padding-top:var(--hh);scroll-padding-top:var(--hh)}
+.view{padding-top:calc(var(--hh) + 14px);scroll-padding-top:calc(var(--hh) + 14px)}
 #v-map,#v-read{top:var(--hh);padding-top:0} /* the map and the book pages keep their own top edge */
+#v-read{top:calc(var(--hh) + 8px)}
 @media (min-width:900px){.steplist{top:var(--hh)}}
 
 .tabs{--tabs-pill-bg:rgba(255,255,255,.14);background:rgba(18,26,25,.55);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);border-color:var(--glass-line);box-shadow:var(--glass-edge),0 14px 40px rgba(0,0,0,.5)}
