@@ -35,6 +35,17 @@ async function cacheFirst(e, name) {
   return res
 }
 
+// The network, stored for later; the stored copy when offline or after 3 s without an answer.
+async function networkFirst(e, name) {
+  try {
+    const res = await Promise.race([fetch(e.request), new Promise((_, no) => setTimeout(no, 3000))])
+    if (keep(res)) { const copy = res.clone(); e.waitUntil(caches.open(name).then(c => c.put(e.request, copy))) }
+    return res
+  } catch {
+    return (await caches.match(e.request)) || fetch(e.request)
+  }
+}
+
 // Serve from cache straight away and refresh it in the background; wait for the network only on a miss.
 async function staleWhileRevalidate(e, name) {
   const hit = await caches.match(e.request)
@@ -67,6 +78,9 @@ self.addEventListener('fetch', e => {
     return
   }
 
+  // The du'a list changes when du'as are added, so it comes from the network when online (cached copy offline);
+  // cache-first kept a phone on the first version it ever saw.
+  if (same && url.pathname === '/books/duas.json') return e.respondWith(networkFirst(e, BOOKS))
   if (same && url.pathname.startsWith('/books/')) {
     // Cache first, stored when a book is first opened. pdf.js also asks for byte ranges when the server allows
     // them: online those pass through, and a cached copy hides Accept-Ranges so pdf.js reads it whole offline.

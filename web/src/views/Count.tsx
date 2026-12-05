@@ -25,13 +25,14 @@ export default function Count() {
 
 /** Masjid an-Nabawi: the Salam to the Prophet ﷺ and the other du'as, Sunnah or the book's. */
 function Madinah() {
-  const book = useBook(), [src, setSrc] = useSource()
+  const all = useBook(), [src, setSrc] = useSource()
+  const gs = all ? groups(all, MADINAH.book) : [], book = gs.length > 0 // an older saved list has no Madinah du'as
   return <>
     {book && <SourceSwitch src={src} setSrc={setSrc} />}
     <section className="rdua" aria-label="Du‘as in Madinah">
       <p className="lbl">{book && src === 'book' ? 'From Rafiq-ul-Haramayn' : 'Masjid an-Nabawi'}</p>
       {book && src === 'book'
-        ? groups(book, MADINAH.book).map(g => <div key={g.heading}><h3>{g.heading}</h3>{g.duas.map(d => <BookDuaCard key={d.id} d={d} />)}</div>)
+        ? gs.map(g => <div key={g.heading}><h3>{g.heading}</h3>{g.duas.map(d => <BookDuaCard key={d.id} d={d} />)}</div>)
         : MADINAH.duas.map(k => <DuaCard key={k} k={k} />)}
       <div className="stepcard"><ul>{MADINAH.points.map((p, i) => <li key={i}><span>{p.who && <span className={`who ${p.who}`}>{TRAVELLERS[p.who]}</span>}{p.text}</span></li>)}</ul></div>
     </section>
