@@ -8,7 +8,7 @@ export type Day = { id: string; title: string; city: string; ar: string; weather
 export type Milestone = { at: string; phase: string; headline: string; until: string }
 export type Dua = { when: string; ar: string; tr: string; en: string; ref?: string }
 export type Who = 'm' | 'g'
-export type Rite = { title: string; sub: string; points: { who?: Who; text: string }[]; duas?: string[]; book?: [string, string[]][] }
+export type Rite = { title: string; sub: string; points: { who?: Who; text: string }[]; duas?: string[] }
 
 export const TRAVELLERS = { m: 'Mustaq', g: 'Ghuncha' } as const
 
@@ -127,19 +127,25 @@ export const RITES: Rite[] = [
     { who: 'g', text: 'Cut a fingertip’s length from the ends.' },
     { text: 'Umrah mubarak. 🤍' },
   ] },
-  { title: 'Madinah', sub: 'Masjid an-Nabawi and Salam to the Prophet ﷺ', duas: ['enterMasjid', 'salamNabi', 'salawat', 'baqi', 'leaveMasjid'], book: [
-    ['Entering the Masjid', ['md-enter', 'md-itikaf']],
+]
+
+/** Masjid an-Nabawi, on the Count tab's Madinah side: Sunnah du'as, the book's (grouped), and a few tips. */
+export const MADINAH: { duas: string[]; book: [string, string[]][]; points: Rite['points'] } = {
+  duas: ['salamNabi', 'salawat', 'enterMasjid', 'leaveMasjid', 'baqi'],
+  book: [
     ['At the blessed grave', ['md-nabi', 'md-shafaah', 'md-abubakr', 'md-umar', 'md-both']],
+    ['Entering the Masjid', ['md-enter', 'md-itikaf']],
     ['Al-Baqi‘', ['md-baqi']],
     ['Leaving Madinah', ['md-farewell']],
-  ], points: [
+  ],
+  points: [
     { text: 'Visiting Madinah is not part of Umrah, but a prayer in this Masjid is better than a thousand elsewhere (al-Bukhari 1190).' },
     { text: 'Pray two rak‘ah when you arrive. The Rawdah needs a slot booked in the Nusuk app.' },
     { who: 'm', text: 'For the Salam, walk with the line past the grave: speak softly, don’t stop or push.' },
     { who: 'g', text: 'The women’s Rawdah slot is separate in Nusuk. The front of the grave is usually not open to women, so send your Salam and salawat from where you are: “they reach me wherever you are” (Abu Dawud 2042).' },
     { text: 'Masjid Quba: make wudu before you go and pray two rak‘ah; the reward is like an Umrah (Ibn Majah 1412).' },
-  ] },
-]
+  ],
+}
 
 export const PACK = ['Passports + Saudi e-visas', 'Etihad e-tickets', 'Ihram set ×2 + belt with pouch', 'Modest abayas + socks', 'Unscented soap and deodorant', 'Comfortable sandals + shoe bag', 'Nusuk app (Rawdah booking)', 'Haramain train tickets', 'Power bank + Saudi eSIM', 'Prayer mat + pocket Qur’an', 'Du‘a list for family', 'Water bottle + basic meds']
 

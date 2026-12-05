@@ -1,13 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
-import { roundDuas } from '../data/trip'
-import { duasForRound, type BookDuas } from '../data/bookDuas'
-import { useStored } from '../lib/hooks'
+import { MADINAH, TRAVELLERS, roundDuas } from '../data/trip'
+import { duasForRound, groups, type BookDuas } from '../data/bookDuas'
+import { currentTime, useStored } from '../lib/hooks'
+import { place } from '../lib/time'
 import { BookDuaCard, DuaCard, SourceSwitch, useBook, useSource } from '../components/Duas'
 
 const C = 2 * Math.PI * 86, GAP = 22 // gap must exceed the round caps' overlap
 const SEG = C / 7 - GAP
 
 export default function Count() {
+  const [picked, setCity] = useStored<'makkah' | 'madinah' | null>('count.city', null)
+  const city = picked ?? (place(currentTime())[0] === 'Madinah' ? 'madinah' : 'makkah') // follows the trip until you choose
+  return <div className="ctr">
+    <div className="seg" role="group" aria-label="City">
+      <button className={city === 'makkah' ? 'on' : ''} aria-pressed={city === 'makkah'} onClick={() => setCity('makkah')}>Makkah</button>
+      <button className={city === 'madinah' ? 'on' : ''} aria-pressed={city === 'madinah'} onClick={() => setCity('madinah')}>Madinah</button>
+    </div>
+    {city === 'makkah' ? <Counter /> : <Madinah />}
+  </div>
+}
+
+/** Masjid an-Nabawi: the Salam to the Prophet ﷺ and the other du'as, Sunnah or the book's. */
+function Madinah() {
+  const book = useBook(), [src, setSrc] = useSource()
+  return <>
+    {book && <SourceSwitch src={src} setSrc={setSrc} />}
+    <section className="rdua" aria-label="Du‘as in Madinah">
+      <p className="lbl">{book && src === 'book' ? 'From Rafiq-ul-Haramayn' : 'Masjid an-Nabawi'}</p>
+      {book && src === 'book'
+        ? groups(book, MADINAH.book).map(g => <div key={g.heading}><h3>{g.heading}</h3>{g.duas.map(d => <BookDuaCard key={d.id} d={d} />)}</div>)
+        : MADINAH.duas.map(k => <DuaCard key={k} k={k} />)}
+      <div className="stepcard"><ul>{MADINAH.points.map((p, i) => <li key={i}><span>{p.who && <span className={`who ${p.who}`}>{TRAVELLERS[p.who]}</span>}{p.text}</span></li>)}</ul></div>
+    </section>
+  </>
+}
+
+function Counter() {
   const [mode, setMode] = useStored<'tawaf' | 'sai'>('mode', 'tawaf')
   const [tawaf, setTawaf] = useStored('n.tawaf', 0)
   const [sai, setSai] = useStored('n.sai', 0)
@@ -29,7 +57,7 @@ export default function Count() {
     : mode === 'tawaf' ? (n === 0 ? 'Start at the Black Stone' : n < 3 ? 'Men: brisk walk' : 'Walk normally')
     : (n % 2 === 0 ? 'Safa → Marwah' : 'Marwah → Safa')
 
-  return <div className="ctr">
+  return <>
     <div className="seg">
       <button className={mode === 'tawaf' ? 'on' : ''} onClick={() => pick('tawaf')}>Tawaf</button>
       <button className={mode === 'sai' ? 'on' : ''} onClick={() => pick('sai')}>Sa‘i</button>
@@ -59,7 +87,7 @@ export default function Count() {
         <p className="note">No du‘a is fixed for a particular round, so these repeat each time. Add your own du‘as, in any language.</p>
       </section>
     ) })()}
-  </div>
+  </>
 }
 
 /** The round's du'as from Rafiq-ul-Haramayn: the ones said every round first, then this round's own. */

@@ -40,7 +40,7 @@ const fail = m => { console.error('FAIL: ' + m); process.exit(1) }
   await b.click('.tabs a[href="#/pack"]')
   if (!(await b.isChecked('#pk1'))) fail('packing tick did not reach phone B')
   await b.click('.tabs a[href="#/today"]')
-  if (!/1 of 7 done/.test(await b.textContent('#v-today'))) fail('Umrah progress did not reach phone B')
+  if (!/1 of 6 done/.test(await b.textContent('#v-today'))) fail('Umrah progress did not reach phone B')
   if (await b.evaluate(() => location.search.includes('trip='))) fail('trip code left in the address bar')
 
   // Phone B deletes the item; phone A must lose it after its next sync.
