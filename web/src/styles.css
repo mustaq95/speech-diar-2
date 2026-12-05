@@ -362,44 +362,52 @@ button.clock{font-family:inherit;color:inherit;cursor:pointer}
 .add input[aria-invalid=true]{border-color:var(--rose)}
 .badge.done{display:inline-flex;align-items:center;gap:4px}
 
-/* Glass (Apple's "Materials & depth"): chrome is a translucent layer with content moving under it, light catches the
-   top edge, bigger surfaces are thicker. Cards skip backdrop-filter: what's behind them is the already-blurred glow,
-   so a translucent fill looks the same and costs nothing while scrolling. */
+/* Glass (Apple's "Materials & depth"): bars are frosted layers with the screen scrolling under them, light catches
+   every glass edge, bigger surfaces are thicker. Cards skip backdrop-filter: what's behind them is the already-blurred
+   glow, so a clear fill looks the same and costs nothing while scrolling. Blur values are written out, not var():
+   Safari can drop a backdrop-filter whose value comes from a custom property. */
 :root{
-  --glass-fill:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.028));
-  --glass-hover:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.05));
-  --glass-line:rgba(255,255,255,.09);
-  --glass-edge:inset 0 1px 0 rgba(255,255,255,.11);
-  --glass-thin:rgba(255,255,255,.07);
-  --glass-thick:rgba(14,20,19,.78);
-  --blur-thin:blur(18px) saturate(170%);
-  --blur-thick:blur(30px) saturate(180%);
+  --hh:70px; /* header height, kept current by Header */
+  --glass-fill:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 45%,rgba(255,255,255,.065));
+  --glass-hover:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07) 45%,rgba(255,255,255,.09));
+  --glass-line:rgba(255,255,255,.13);
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(255,255,255,.05);
+  --glass-thin:rgba(255,255,255,.09);
 }
-.tile,.stepcard,.qa,.hit,.steplist button,.days button{background:var(--glass-fill);border-color:var(--glass-line);box-shadow:var(--glass-edge),0 10px 30px rgba(0,0,0,.18)}
+.glow i{opacity:.62}
+.tile,.stepcard,.qa,.hit,.steplist button,.days button{background:var(--glass-fill);border-color:var(--glass-line);box-shadow:var(--glass-edge),0 12px 32px rgba(0,0,0,.22)}
 .qa:hover,.hit:hover,.steplist button:hover{background:var(--glass-hover)}
 .steplist button.cur{background:var(--glass-hover)}
-.seg,.btn.ghost,.cswap{background:var(--glass-thin);border-color:var(--glass-line);box-shadow:var(--glass-edge)}
+.seg,.btn.ghost,.cswap,.clock,.syncb{background:var(--glass-thin);border-color:var(--glass-line);box-shadow:var(--glass-edge)}
 .seg{--tabs-pill-bg:var(--ink)}
-.clock,.syncb{background:var(--glass-thin);border-color:var(--glass-line);box-shadow:var(--glass-edge);-webkit-backdrop-filter:var(--blur-thin);backdrop-filter:var(--blur-thin)}
-.tabs{--tabs-pill-bg:rgba(255,255,255,.1);background:var(--glass-thick);-webkit-backdrop-filter:var(--blur-thick);backdrop-filter:var(--blur-thick);border-color:var(--glass-line);box-shadow:var(--glass-edge),0 14px 40px rgba(0,0,0,.5)}
-.sheet{background:rgba(14,20,19,.9);-webkit-backdrop-filter:var(--blur-thick);backdrop-filter:var(--blur-thick);border-color:var(--glass-line);box-shadow:var(--glass-edge),0 -20px 60px rgba(0,0,0,.5)}
+
+/* Frosted header: the screen slides under it and blurs */
+header{position:relative;z-index:6;grid-row:1;grid-column:1} /* above the tab bar, so the sheets it opens cover the bar */
+header::before{content:"";position:absolute;z-index:-1;top:calc(-1 * var(--sat));bottom:0;left:50%;width:100vw;margin-left:-50vw;pointer-events:none;
+  background:linear-gradient(180deg,rgba(11,17,16,.7),rgba(11,17,16,.52));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)}
+main{grid-row:1/3;grid-column:1}
+.view{padding-top:var(--hh);scroll-padding-top:var(--hh)}
+#v-map,#v-read{top:var(--hh);padding-top:0} /* the map and the book pages keep their own top edge */
+@media (min-width:900px){.steplist{top:var(--hh)}}
+
+.tabs{--tabs-pill-bg:rgba(255,255,255,.14);background:rgba(18,26,25,.55);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);border-color:var(--glass-line);box-shadow:var(--glass-edge),0 14px 40px rgba(0,0,0,.5)}
+.sheet{background:rgba(14,20,19,.9);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);border-color:var(--glass-line);box-shadow:var(--glass-edge),0 -20px 60px rgba(0,0,0,.5)}
 @media (max-width:899px){
-  .tabs{background:var(--glass-thick);border-top-color:rgba(255,255,255,.12);box-shadow:var(--glass-edge),0 -12px 30px rgba(0,0,0,.35)}
+  .tabs{background:rgba(18,26,25,.55);border-top-color:rgba(255,255,255,.16);box-shadow:var(--glass-edge),0 -12px 30px rgba(0,0,0,.35)}
   html.ios-lifted .tabs{background:#0f1514} /* the strip under a lifted window is painted solid, so the bar matches it */
 }
-/* Scroll edge: content fades as it slides under the header instead of being cut by a hard line */
-#v-today,#v-umrah,#v-count,#v-plan,#v-pack{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14px);mask-image:linear-gradient(to bottom,transparent,#000 14px)}
 /* Response: feedback on press, instantly */
 .btn:active,.qa:active,.hit:active,.cswap:active,.syncb:active,.clock:active,.days button:active,.steplist button:active,.tabs a:active,.seg button:active,.bookref:active{transform:scale(.96);transition:transform 100ms ease-out}
 @media (prefers-reduced-motion:reduce){.btn:active,.qa:active,.hit:active,.cswap:active,.syncb:active,.clock:active,.days button:active,.steplist button:active,.tabs a:active,.seg button:active,.bookref:active{transform:none}}
 @media (prefers-reduced-transparency:reduce){
   .tile,.stepcard,.qa,.hit,.steplist button,.days button{background:var(--s1)}
-  .seg,.btn.ghost,.cswap,.clock,.syncb{background:var(--s2);-webkit-backdrop-filter:none;backdrop-filter:none}
-  .tabs,.sheet{background:#0f1514;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .seg,.btn.ghost,.cswap,.clock,.syncb{background:var(--s2)}
+  .tabs,.sheet,header::before{background:#0f1514;-webkit-backdrop-filter:none;backdrop-filter:none}
   .tabs{--tabs-pill-bg:var(--s3)}
 }
 @media (prefers-contrast:more){
   :root{--glass-line:rgba(255,255,255,.4)}
-  .tabs,.sheet{background:#0b1110}
+  .tabs,.sheet,header::before{background:#0b1110}
   .tile,.stepcard,.qa,.hit,.steplist button,.days button{background:var(--s1)}
 }

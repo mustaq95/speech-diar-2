@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { TRAVELLERS } from '../data/trip'
 import { useNow } from '../lib/hooks'
@@ -10,8 +10,14 @@ import ScreenCheck from './ScreenCheck'
 export default function Header() {
   const now = useNow(), [city, tz] = place(now)
   const sync = useSyncStatus(), [open, setOpen] = useState(false), [check, setCheck] = useState(false)
+  const el = useRef<HTMLElement>(null)
+  useEffect(() => { // screens scroll under the glass header, so they start this far down
+    const h = el.current!, ro = new ResizeObserver(() => document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'))
+    ro.observe(h)
+    return () => ro.disconnect()
+  }, [])
   return (
-    <header>
+    <header ref={el}>
       <div className="me">
         <div className="av" aria-hidden="true"><span>{TRAVELLERS.m[0]}</span><span>{TRAVELLERS.g[0]}</span></div>
         <div><p id="greet">{greeting(now)}, {city === 'In the air' ? 'in the air' : city}</p><b>{TRAVELLERS.m} &amp; {TRAVELLERS.g}</b></div>
