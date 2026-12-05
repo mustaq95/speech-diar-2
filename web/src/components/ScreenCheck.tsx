@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useReveal } from './Motion'
 
 // Shows what this iPhone reports about its screen, so a screenshot can pin down layout gaps in home-screen mode.
 function measure() {
@@ -24,7 +25,8 @@ function measure() {
   ]
 }
 
-export default function ScreenCheck({ onClose }: { onClose: () => void }) {
+export default function ScreenCheck({ onClose: done }: { onClose: () => void }) {
+  const [open, onClose] = useReveal(done, '--panel-close-dur', 350)
   const [rows, setRows] = useState(measure)
   const close = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -34,8 +36,8 @@ export default function ScreenCheck({ onClose }: { onClose: () => void }) {
     return () => removeEventListener('resize', update)
   }, [])
   return (
-    <div className="sheet-bg" onClick={e => e.target === e.currentTarget && onClose()} onKeyDown={e => e.key === 'Escape' && onClose()}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sc-title">
+    <div className="sheet-bg" data-open={open} onClick={e => e.target === e.currentTarget && onClose()} onKeyDown={e => e.key === 'Escape' && onClose()}>
+      <div className="sheet t-panel-slide" data-open={open} role="dialog" aria-modal="true" aria-labelledby="sc-title">
         <h3 id="sc-title">Screen check</h3>
         <p>Take a screenshot of this and send it to Claude. It shows exactly how your iPhone sizes the app.</p>
         <dl className="sc">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useNow } from '../lib/hooks'
+import { useReveal } from './Motion'
 import { checkStatus, createTripCode, joinTrip, leaveTrip, syncNow, useSyncStatus, type SyncStatus } from '../lib/sync'
 
 function ago(t: number) {
@@ -24,10 +25,11 @@ function select(el: HTMLElement | null) {
   sel.addRange(r)
 }
 
-export default function SyncPanel({ onClose }: { onClose: () => void }) {
+export default function SyncPanel({ onClose: done }: { onClose: () => void }) {
   const s = useSyncStatus()
+  const [open, onClose] = useReveal(done, '--panel-close-dur', 350)
   useNow() // keeps "Synced 2 min ago" current
-  const box = useRef<HTMLDivElement>(null), codeEl = useRef<HTMLParagraphElement>(null), linkEl = useRef<HTMLParagraphElement>(null)
+  const box = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null), codeEl = useRef<HTMLParagraphElement>(null), linkEl = useRef<HTMLParagraphElement>(null)
   const [input, setInput] = useState(''), [bad, setBad] = useState(false), [copied, setCopied] = useState('')
   const link = s.code ? `${location.origin}/?trip=${s.code}` : ''
   const opened = useRef(Date.now()) // iPhone can deliver the opening tap to the backdrop that just appeared under the finger; ignore it
@@ -45,7 +47,7 @@ export default function SyncPanel({ onClose }: { onClose: () => void }) {
   }
   const join = (e: FormEvent) => {
     e.preventDefault()
-    if (!joinTrip(input)) return setBad(true)
+    if (!joinTrip(input)) { const el = field.current; el?.classList.remove('is-shaking'); void el?.offsetWidth; el?.classList.add('is-shaking'); return setBad(true) }
     setInput(''); setBad(false)
   }
   const keys = (e: KeyboardEvent) => {
@@ -60,8 +62,8 @@ export default function SyncPanel({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="sheet-bg" onClick={e => e.target === e.currentTarget && Date.now() - opened.current > 500 && onClose()} onKeyDown={keys}>
-      <div className="sheet" ref={box} role="dialog" aria-modal="true" aria-labelledby="sync-title">
+    <div className="sheet-bg" data-open={open} onClick={e => e.target === e.currentTarget && Date.now() - opened.current > 500 && onClose()} onKeyDown={keys}>
+      <div className="sheet t-panel-slide" data-open={open} ref={box} role="dialog" aria-modal="true" aria-labelledby="sync-title">
         <h3 id="sync-title">Sync between phones</h3>
         {s.enabled === false ? (
           <>
@@ -74,7 +76,7 @@ export default function SyncPanel({ onClose }: { onClose: () => void }) {
             <p>Share one trip code so your plan, packing list and Umrah progress stay the same on both phones.</p>
             <button className="btn sand" onClick={() => joinTrip(createTripCode())}>Create trip code</button>
             <form className="add" onSubmit={join} noValidate>
-              <input aria-label="Join with a code" value={input} placeholder="Join with a code" autoComplete="off" autoCapitalize="characters" spellCheck={false}
+              <input ref={field} className="t-input" onAnimationEnd={e => e.currentTarget.classList.remove('is-shaking')} aria-label="Join with a code" value={input} placeholder="Join with a code" autoComplete="off" autoCapitalize="characters" spellCheck={false}
                 aria-invalid={bad} aria-describedby={bad ? 'sync-bad' : undefined} onChange={e => { setInput(e.target.value); setBad(false) }} />
               <button className="btn" type="submit">Join</button>
             </form>

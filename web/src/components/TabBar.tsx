@@ -1,4 +1,6 @@
-import { NavLink } from 'react-router-dom'
+import { useLayoutEffect, useRef } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
+import { usePill } from './Motion'
 
 const s = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 const TABS = [
@@ -11,8 +13,16 @@ const TABS = [
 ]
 
 export default function TabBar() {
+  const { pathname } = useLocation(), nav = useRef<HTMLElement>(null), last = useRef(-1)
+  usePill(nav, pathname)
+  useLayoutEffect(() => { // pages slide in from the side of the tab they come from
+    const i = TABS.findIndex(t => t.to === pathname)
+    if (i >= 0 && last.current >= 0) document.documentElement.dataset.dir = i < last.current ? 'back' : 'fwd'
+    if (i >= 0) last.current = i
+  }, [pathname])
   return (
-    <nav className="tabs" aria-label="Sections">
+    <nav className="tabs" ref={nav} aria-label="Sections">
+      <span className="t-tabs-pill" aria-hidden="true" />
       {TABS.map(t => <NavLink key={t.to} to={t.to} className={({ isActive }) => (isActive ? 'on' : '')}>{t.icon}{t.label}</NavLink>)}
     </nav>
   )

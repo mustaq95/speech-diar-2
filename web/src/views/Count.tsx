@@ -4,6 +4,8 @@ import { duasForRound, groups, type BookDuas } from '../data/bookDuas'
 import { currentTime, useStored } from '../lib/hooks'
 import { place } from '../lib/time'
 import { Icon } from '../components/map/icons'
+import Seg from '../components/Seg'
+import { PopNumber, SuccessCheck, SwapText } from '../components/Motion'
 import { BookDuaCard, DuaCard, SourceSwitch, useBook, useSource } from '../components/Duas'
 
 const C = 2 * Math.PI * 86, GAP = 22 // gap must exceed the round caps' overlap
@@ -59,18 +61,15 @@ function Counter() {
     : (n % 2 === 0 ? 'Safa → Marwah' : 'Marwah → Safa')
 
   return <>
-    <div className="seg">
-      <button className={mode === 'tawaf' ? 'on' : ''} onClick={() => pick('tawaf')}>Tawaf</button>
-      <button className={mode === 'sai' ? 'on' : ''} onClick={() => pick('sai')}>Sa‘i</button>
-    </div>
+    <Seg value={mode} options={[['tawaf', 'Tawaf'], ['sai', 'Sa‘i']]} onChange={pick} label="Counting" />
     <div className="ring">
       <svg viewBox="0 0 200 200">
         <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e9c98f" /><stop offset="1" stopColor="#8fe3cf" /></linearGradient></defs>
         {Array.from({ length: 7 }, (_, i) => <circle key={i} cx="100" cy="100" r="86" stroke={i < n ? 'url(#rg)' : '#233130'} strokeDasharray={`${SEG} ${C - SEG}`} strokeDashoffset={-i * C / 7 - GAP / 2} />)}
       </svg>
       <button className="tap" aria-label="Add one round" onClick={tap}>
-        <small>{mode === 'tawaf' ? 'Round' : 'Length'}</small><b>{n}</b><small>of 7</small>
-        <span>{hint}</span>
+        <small>{mode === 'tawaf' ? 'Round' : 'Length'}</small><b><PopNumber value={n} /></b><small>of 7</small>
+        <SwapText text={hint} />{n >= 7 && <SuccessCheck size={22} />}
       </button>
     </div>
     <p className="msg">{n >= 7 ? (mode === 'tawaf' ? 'Now pray two rak‘ah and drink Zamzam.' : 'Sa‘i done. Next: halq or taqsir.') : 'Tap the circle after each round.'}</p>

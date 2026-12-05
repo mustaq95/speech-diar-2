@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { RITES, TRAVELLERS } from '../data/trip'
 import { DuaCard } from '../components/Duas'
+import { SuccessCheck } from '../components/Motion'
 import { useStored } from '../lib/hooks'
 import { useSynced } from '../lib/sync'
 
@@ -11,6 +12,8 @@ export default function Umrah() {
   const last = RITES.length - 1
   const s = Math.min(Math.max(step, 0), last)
   const r = RITES[s], ok = done.includes(s)
+  const prev = useRef(s), dir = useRef<'fwd' | 'back' | null>(null) // the step card slides in from the side you're heading
+  if (prev.current !== s) { dir.current = s < prev.current ? 'back' : 'fwd'; prev.current = s }
 
   useEffect(() => { const v = top.current?.closest('.view'); if (v) v.scrollTop = 0 }, [s])
 
@@ -26,8 +29,8 @@ export default function Umrah() {
     <div className="steps">
       {RITES.map((x, i) => <button key={i} className={i === s ? 'cur' : done.includes(i) ? 'ok' : ''} aria-label={`Step ${i + 1}: ${x.title}`} onClick={() => setStep(i)} />)}
     </div>
-    <div className="stepcard">
-      <p className="n">Step {s + 1} of {RITES.length}{ok && <span className="badge" style={{ margin: 0 }}>Done</span>}</p>
+    <div key={s} className={'stepcard' + (dir.current ? ' t-page-in' : '')} data-dir={dir.current ?? undefined}>
+      <p className="n">Step {s + 1} of {RITES.length}{ok && <span className="badge done" style={{ margin: 0 }}>Done<SuccessCheck size={12} /></span>}</p>
       <h3>{r.title}</h3><p className="s">{r.sub}</p>
       <ul>{r.points.map((p, i) => <li key={i}><span>{p.who && <span className={`who ${p.who}`}>{TRAVELLERS[p.who]}</span>}{p.text}</span></li>)}</ul>
       {(r.duas ?? []).map(k => <DuaCard key={k} k={k} />)}

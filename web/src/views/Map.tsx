@@ -10,6 +10,8 @@ import { useSynced, useSyncStatus } from '../lib/sync'
 import { place as wherePlace } from '../lib/time'
 import Sheet, { sheetSizes, type Snap } from '../components/map/Sheet'
 import { Arrow, Icon, iconFor, type IconName } from '../components/map/icons'
+import Seg from '../components/Seg'
+import { useReveal } from '../components/Motion'
 import './map.css'
 
 type Pos = { lat: number; lon: number; acc: number }
@@ -479,7 +481,7 @@ export default function MapView() {
               <span className={'chev' + (settings ? ' open' : '')}><Icon name="chevron" /></span>
             </button>}
           {settings && syncOn && <div className="settings">
-            <div className="seg">{(['m', 'g'] as const).map(w => <button key={w} className={me === w ? 'on' : ''} aria-pressed={me === w} onClick={() => setMe(w)}>I'm {TRAVELLERS[w]}</button>)}</div>
+            <Seg value={me ?? ''} label="Who are you?" onChange={w => setMe(w as Who)} options={[['m', `I'm ${TRAVELLERS.m}`], ['g', `I'm ${TRAVELLERS.g}`]]} />
             <label className="mswitch"><span>Share my location<small>{!me ? 'Choose who you are first.' : !share ? `Lets ${TRAVELLERS[other]} see you on the map.` : pos ? 'Every 15 seconds while the map is open.' : 'Tap Locate me to start.'}</small></span>
               <input type="checkbox" role="switch" checked={share} disabled={!me} onChange={e => { setShare(e.target.checked); if (e.target.checked && !pos) startGeo() }} /></label>
             <p className="note">GPS is approximate under roofs and between tall buildings.</p>
@@ -541,17 +543,23 @@ export default function MapView() {
       <button className="fab fine" onClick={() => zoom(1 / 1.6)} aria-label="Zoom out"><Icon name="minus" /></button>
     </div>
 
-    {toast && <div className="toast" role="status">
+    {toast && <Toast onDismiss={() => { setToastOff(true); setHowTo(false) }}>{close => <>
       <p>{toast}{geo === 'denied' && <> · <button className="link" onClick={() => setHowTo(h => !h)} aria-expanded={howTo}>How to fix</button></>}</p>
-      <button className="sh-x" onClick={() => { setToastOff(true); setHowTo(false) }} aria-label="Dismiss"><Icon name="close" /></button>
+      <button className="sh-x" onClick={close} aria-label="Dismiss"><Icon name="close" /></button>
       {howTo && geo === 'denied' && <ol>
         <li>Settings › Privacy &amp; Security › Location Services → On</li>
         <li>Settings › Privacy &amp; Security › Location Services › Safari Websites → While Using the App, with Precise Location on</li>
         <li>Settings › Apps › Safari › Location → Ask or Allow</li>
         <li>Close this app and open it again</li>
       </ol>}
-    </div>}
+    </>}</Toast>}
 
     {H > 0 && <Sheet sizes={sizes} snap={snap} onSnap={setSnap} under={under} hidden={hidden} head={head} bodyRef={bodyRef}>{body}</Sheet>}
   </div>
+}
+
+/** transitions.dev "Toast open / close": drops in, and fades back up before it goes. */
+function Toast({ onDismiss, children }: { onDismiss: () => void; children: (close: () => void) => ReactNode }) {
+  const [open, close] = useReveal(onDismiss, '--toast-close', 250)
+  return <div className={'toast t-toast' + (open ? ' is-open' : '')} role="status">{children(close)}</div>
 }

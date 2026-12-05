@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { DUAS } from '../data/trip'
 import { bookDuas, loadBookDuas, type BookDua, type BookDuas } from '../data/bookDuas'
 import { useStored } from '../lib/hooks'
+import Seg from './Seg'
 
 /** The book's du'as once loaded; null while loading or offline (then only the Sunnah du'as show). */
 export function useBook() {
@@ -15,10 +16,7 @@ export function useBook() {
 export const useSource = () => useStored<'book' | 'sunnah'>('duas.source', 'book')
 
 export function SourceSwitch({ src, setSrc }: { src: 'book' | 'sunnah'; setSrc: (s: 'book' | 'sunnah') => void }) {
-  return <div className="seg dsrc" role="group" aria-label="Which du‘as">
-    <button className={src === 'sunnah' ? 'on' : ''} aria-pressed={src === 'sunnah'} onClick={() => setSrc('sunnah')}>Sunnah only</button>
-    <button className={src === 'book' ? 'on' : ''} aria-pressed={src === 'book'} onClick={() => setSrc('book')}>Book’s du‘as</button>
-  </div>
+  return <Seg className="dsrc" label="Which du‘as" value={src} onChange={setSrc} options={[['sunnah', 'Sunnah only'], ['book', 'Book’s du‘as']]} />
 }
 
 export function DuaCard({ k }: { k: string }) {
@@ -39,8 +37,19 @@ export function BookDuaCard({ d }: { d: BookDua }) {
       {d.imgs.map(i => <img key={i.src} src={i.src} width={i.w} height={i.h} alt={i === d.imgs[0] ? `${d.title}, in Arabic` : ''} loading="lazy" />)}
       {d.ar && <p className="a" lang="ar">{d.ar}</p>}
       {d.tr && <p className="t">{d.tr}</p>}
-      {long ? <details><summary>English translation</summary><p className="e">{d.en}</p></details> : <p className="e">{d.en}</p>}
+      {long ? <Translation en={d.en} /> : <p className="e">{d.en}</p>}
       <button className="bookref" onClick={open}>Open in the book, page {d.page}</button>
     </div>
   )
+}
+
+/** transitions.dev "Accordion expand" for a long translation. */
+function Translation({ en }: { en: string }) {
+  const [open, setOpen] = useState(false)
+  return <div className="t-acc" data-open={open}>
+    <button className="acc-h" aria-expanded={open} onClick={() => setOpen(o => !o)}>English translation
+      <span className="t-acc-chevron" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.5L6 8l3.5-3.5" /></svg></span>
+    </button>
+    <div className="t-acc-panel" aria-hidden={!open}><div className="t-acc-panel-inner"><p className="e">{en}</p></div></div>
+  </div>
 }

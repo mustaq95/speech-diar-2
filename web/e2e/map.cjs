@@ -212,7 +212,7 @@ const TOP = 66 // bottom of the search pill inside the map (Map.tsx)
   if (!/Location Services › Safari Websites → While Using the App/.test(await p2.textContent('.toast ol'))) fail('How to fix steps')
   if (shots) await p2.screenshot({ path: `${shots}/map-location-off.png` })
   await p2.click('.toast button[aria-label="Dismiss"]')
-  if (await p2.isVisible('.toast')) fail('toast not dismissed')
+  await p2.waitForSelector('.toast', { state: 'detached', timeout: 2000 }).catch(() => fail('toast not dismissed'))
 
   // The panel's text runs down to the tab bar, also when the view's padding is taller than the bar (iPhone home screen).
   const clipGap = () => p2.evaluate(() => {

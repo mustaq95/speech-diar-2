@@ -22,7 +22,7 @@ export default function Pack() {
     <div className="prog"><div className="bar"><i style={{ width: `${items.length ? got.length / items.length * 100 : 0}%` }} /></div><span>{got.length}/{items.length}</span></div>
     <div className="tile" style={{ paddingBlock: 6 }}>
       {items.map((p, i) => <div className="chk" key={i + p}>
-        <label htmlFor={`pk${i}`}><input type="checkbox" id={`pk${i}`} checked={got.includes(p)} onChange={e => toggle(p, e.target.checked)} /><span>{p}</span></label>
+        <label htmlFor={`pk${i}`}><span className="t-check cbox"><input type="checkbox" id={`pk${i}`} checked={got.includes(p)} onChange={e => toggle(p, e.target.checked)} /><svg viewBox="0 0 10.1668 10.1668" aria-hidden="true"><path d="M1 5.52L3.92 9.17L9.17 1" /></svg></span><span>{p}</span></label>
         <button className="del" aria-label={`Delete ${p}`} onClick={() => setItems(it => it.filter((_, j) => j !== i))}>×</button>
       </div>)}
       <form className="add" style={{ marginBlock: '10px 8px' }} onSubmit={add}>
