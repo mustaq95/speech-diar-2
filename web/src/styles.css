@@ -361,3 +361,45 @@ button.clock{font-family:inherit;color:inherit;cursor:pointer}
 .cswap:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
 .add input[aria-invalid=true]{border-color:var(--rose)}
 .badge.done{display:inline-flex;align-items:center;gap:4px}
+
+/* Glass (Apple's "Materials & depth"): chrome is a translucent layer with content moving under it, light catches the
+   top edge, bigger surfaces are thicker. Cards skip backdrop-filter: what's behind them is the already-blurred glow,
+   so a translucent fill looks the same and costs nothing while scrolling. */
+:root{
+  --glass-fill:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.028));
+  --glass-hover:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.05));
+  --glass-line:rgba(255,255,255,.09);
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.11);
+  --glass-thin:rgba(255,255,255,.07);
+  --glass-thick:rgba(14,20,19,.78);
+  --blur-thin:blur(18px) saturate(170%);
+  --blur-thick:blur(30px) saturate(180%);
+}
+.tile,.stepcard,.qa,.hit,.steplist button,.days button{background:var(--glass-fill);border-color:var(--glass-line);box-shadow:var(--glass-edge),0 10px 30px rgba(0,0,0,.18)}
+.qa:hover,.hit:hover,.steplist button:hover{background:var(--glass-hover)}
+.steplist button.cur{background:var(--glass-hover)}
+.seg,.btn.ghost,.cswap{background:var(--glass-thin);border-color:var(--glass-line);box-shadow:var(--glass-edge)}
+.seg{--tabs-pill-bg:var(--ink)}
+.clock,.syncb{background:var(--glass-thin);border-color:var(--glass-line);box-shadow:var(--glass-edge);-webkit-backdrop-filter:var(--blur-thin);backdrop-filter:var(--blur-thin)}
+.tabs{--tabs-pill-bg:rgba(255,255,255,.1);background:var(--glass-thick);-webkit-backdrop-filter:var(--blur-thick);backdrop-filter:var(--blur-thick);border-color:var(--glass-line);box-shadow:var(--glass-edge),0 14px 40px rgba(0,0,0,.5)}
+.sheet{background:rgba(14,20,19,.9);-webkit-backdrop-filter:var(--blur-thick);backdrop-filter:var(--blur-thick);border-color:var(--glass-line);box-shadow:var(--glass-edge),0 -20px 60px rgba(0,0,0,.5)}
+@media (max-width:899px){
+  .tabs{background:var(--glass-thick);border-top-color:rgba(255,255,255,.12);box-shadow:var(--glass-edge),0 -12px 30px rgba(0,0,0,.35)}
+  html.ios-lifted .tabs{background:#0f1514} /* the strip under a lifted window is painted solid, so the bar matches it */
+}
+/* Scroll edge: content fades as it slides under the header instead of being cut by a hard line */
+#v-today,#v-umrah,#v-count,#v-plan,#v-pack{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14px);mask-image:linear-gradient(to bottom,transparent,#000 14px)}
+/* Response: feedback on press, instantly */
+.btn:active,.qa:active,.hit:active,.cswap:active,.syncb:active,.clock:active,.days button:active,.steplist button:active,.tabs a:active,.seg button:active,.bookref:active{transform:scale(.96);transition:transform 100ms ease-out}
+@media (prefers-reduced-motion:reduce){.btn:active,.qa:active,.hit:active,.cswap:active,.syncb:active,.clock:active,.days button:active,.steplist button:active,.tabs a:active,.seg button:active,.bookref:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){
+  .tile,.stepcard,.qa,.hit,.steplist button,.days button{background:var(--s1)}
+  .seg,.btn.ghost,.cswap,.clock,.syncb{background:var(--s2);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .tabs,.sheet{background:#0f1514;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .tabs{--tabs-pill-bg:var(--s3)}
+}
+@media (prefers-contrast:more){
+  :root{--glass-line:rgba(255,255,255,.4)}
+  .tabs,.sheet{background:#0b1110}
+  .tile,.stepcard,.qa,.hit,.steplist button,.days button{background:var(--s1)}
+}
