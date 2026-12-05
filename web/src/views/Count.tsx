@@ -3,6 +3,7 @@ import { MADINAH, TRAVELLERS, roundDuas } from '../data/trip'
 import { duasForRound, groups, type BookDuas } from '../data/bookDuas'
 import { currentTime, useStored } from '../lib/hooks'
 import { place } from '../lib/time'
+import { Icon } from '../components/map/icons'
 import { BookDuaCard, DuaCard, SourceSwitch, useBook, useSource } from '../components/Duas'
 
 const C = 2 * Math.PI * 86, GAP = 22 // gap must exceed the round caps' overlap
@@ -12,9 +13,9 @@ export default function Count() {
   const [picked, setCity] = useStored<'makkah' | 'madinah' | null>('count.city', null)
   const city = picked ?? (place(currentTime())[0] === 'Madinah' ? 'madinah' : 'makkah') // follows the trip until you choose
   return <div className="ctr">
-    <div className="seg" role="group" aria-label="City">
-      <button className={city === 'makkah' ? 'on' : ''} aria-pressed={city === 'makkah'} onClick={() => setCity('makkah')}>Makkah</button>
-      <button className={city === 'madinah' ? 'on' : ''} aria-pressed={city === 'madinah'} onClick={() => setCity('madinah')}>Madinah</button>
+    <div className="cityh">
+      <h2>{city === 'makkah' ? 'Makkah' : 'Madinah'}</h2>
+      <button className="cswap" onClick={() => setCity(city === 'makkah' ? 'madinah' : 'makkah')} aria-label={`Switch to ${city === 'makkah' ? 'Madinah' : 'Makkah'}`}><Icon name="swap" />{city === 'makkah' ? 'Madinah' : 'Makkah'}</button>
     </div>
     {city === 'makkah' ? <Counter /> : <Madinah />}
   </div>

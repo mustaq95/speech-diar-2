@@ -58,7 +58,7 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
     check((await page.textContent('.dsrc button.on')).includes('Sunnah'), `${name}: du'a choice not remembered`)
     await page.click('.dsrc >> text=Book’s du‘as')
     // Madinah side: the book's Salam du'as (Arabic image + transliteration), or the Sunnah ones with their sources.
-    await page.click('.ctr .seg >> text=Madinah')
+    await page.click('.cswap >> text=Madinah')
     await page.waitForSelector('.rdua .bdua img')
     check((await page.textContent('.rdua')).includes('As-salāmu ‘alayka ayyuha n-Nabiyyu'), `${name}: book Salam to the Prophet`)
     check(await page.locator('.rdua .bdua').count() === 9, `${name}: Madinah book du'as (${await page.locator('.rdua .bdua').count()})`)
@@ -68,7 +68,7 @@ const check = (ok, msg) => { if (!ok) failures.push(msg) }
     check(await page.locator('.rdua .bdua').count() === 0 && (await page.textContent('.rdua')).includes('As-salāmu ‘alayka yā Rasūlallāh'), `${name}: Madinah Sunnah du'as`)
     await snap('madinah-sunnah')
     await page.click('.dsrc >> text=Book’s du‘as')
-    await page.click('.ctr .seg >> text=Makkah'); await page.waitForSelector('.tap')
+    await page.click('.cswap >> text=Makkah'); await page.waitForSelector('.tap')
     for (let i = 0; i < 8; i++) await page.click('.tap')
     check((await page.textContent('.tap b')) === '7', `${name}: counter did not stop at 7`)
     await snap('count')
