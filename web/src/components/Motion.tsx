@@ -16,8 +16,15 @@ export function usePill(bar: RefObject<HTMLElement>, key: unknown) {
     const t = b.querySelector<HTMLElement>(':scope > .on')
     pill.style.opacity = t ? '' : '0'
     if (!t) return
-    const set = () => { pill.style.transform = `translateX(${t.offsetLeft}px)`; pill.style.width = `${t.offsetWidth}px`; pill.style.top = `${t.offsetTop}px`; pill.style.height = `${t.offsetHeight}px` }
-    if (animate) return set()
+    const set = () => { pill.style.translate = `${t.offsetLeft}px 0`; pill.style.width = `${t.offsetWidth}px`; pill.style.top = `${t.offsetTop}px`; pill.style.height = `${t.offsetHeight}px` }
+    if (animate) {
+      // Liquid glass: the pill stretches along its path while it travels, then settles (more for a longer trip)
+      const d = Math.abs(t.offsetLeft - parseFloat(pill.style.translate || '0'))
+      if (d > 4 && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        pill.animate([{ scale: '1 1' }, { scale: `${1 + Math.min(0.22, d / 500)} ${1 - Math.min(0.12, d / 900)}`, offset: 0.3 }, { scale: '1 1' }],
+          { duration: cssMs('--tabs-dur', 250), easing: 'ease-out' })
+      return set()
+    }
     const prev = pill.style.transition
     pill.style.transition = 'none'; set(); void pill.offsetWidth; pill.style.transition = prev
   }

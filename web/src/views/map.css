@@ -78,7 +78,7 @@
 .crosshair i{position:absolute;left:-4px;top:-2px;width:8px;height:4px;border-radius:50%;background:rgba(0,0,0,.7)}
 
 /* Bottom sheet */
-.msheet{position:absolute;z-index:4;left:0;right:0;display:flex;flex-direction:column;border-radius:22px 22px 0 0;background:rgba(17,24,23,.95);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);border-top:1px solid rgba(255,255,255,.07);box-shadow:0 -10px 30px rgba(0,0,0,.45);transition:transform .38s cubic-bezier(.2,.85,.25,1);will-change:transform}
+.msheet{position:absolute;z-index:4;left:0;right:0;display:flex;flex-direction:column;border-radius:22px 22px 0 0;background:rgba(17,24,23,.95);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);border-top:1px solid rgba(255,255,255,.07);box-shadow:0 -10px 30px rgba(0,0,0,.45);transition:transform var(--spring-dur,.38s) var(--spring,cubic-bezier(.2,.85,.25,1));will-change:transform}
 .msheet.drag{transition:none}
 .msheet.drag .sh-body{clip-path:none!important}
 .sh-grab{position:relative;flex:none;padding:0 16px 6px;touch-action:none;cursor:grab}
@@ -95,7 +95,7 @@
 .sh-x .ic{width:30px;height:30px;padding:8px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.1)}
 .sh-h .swap{gap:6px;display:flex;align-items:center;padding:0 14px 0 11px;font-size:13px;color:#d6dedb}
 .sh-h .swap .ic{width:16px;height:16px;color:var(--sand)}
-.sh-body{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 0;scrollbar-width:none;touch-action:pan-y;transition:clip-path .38s cubic-bezier(.2,.85,.25,1)}
+.sh-body{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 0;scrollbar-width:none;touch-action:pan-y;transition:clip-path var(--spring-dur,.38s) var(--spring,cubic-bezier(.2,.85,.25,1))}
 .sh-body::-webkit-scrollbar{display:none}
 .sh-lbl{font-size:13px;font-weight:700;color:var(--mute);margin:2px 0 6px}
 .ic{display:block}

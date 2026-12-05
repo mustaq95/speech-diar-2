@@ -91,11 +91,11 @@
   width: 0;
   background: var(--tabs-pill-bg);
   border-radius: 48px;
-  transform: translateX(0);
+  translate: 0 0; /* adapted: translate, not transform, so the liquid stretch (scale) happens around the pill itself */
   transition:
-    transform var(--tabs-dur) var(--tabs-ease),
+    translate var(--tabs-dur) var(--tabs-ease),
     width     var(--tabs-dur) var(--tabs-ease);
-  will-change: transform, width;
+  will-change: translate, width;
   z-index: 0;
   pointer-events: none;
 }

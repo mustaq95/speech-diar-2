@@ -398,6 +398,13 @@ main{grid-row:1/3;grid-column:1}
   .tabs{background:rgba(18,26,25,.55);border-top-color:rgba(255,255,255,.16);box-shadow:var(--glass-edge),0 -12px 30px rgba(0,0,0,.35)}
   html.ios-lifted .tabs{background:#0f1514} /* the strip under a lifted window is painted solid, so the bar matches it */
 }
+/* Materialize: a glass sheet grows up from the bottom edge while its blur comes into focus, and leaves the same way */
+.sheet.t-panel-slide{transform-origin:50% 100%;transform:translateY(56px) scale(.94);filter:blur(8px);-webkit-backdrop-filter:blur(0px) saturate(100%);backdrop-filter:blur(0px) saturate(100%);
+  transition:transform var(--panel-close-dur) var(--panel-ease),opacity var(--panel-close-dur) var(--panel-ease),filter var(--panel-close-dur) var(--panel-ease),
+    -webkit-backdrop-filter var(--panel-close-dur) var(--panel-ease),backdrop-filter var(--panel-close-dur) var(--panel-ease)}
+.sheet.t-panel-slide[data-open=true]{transform:none;filter:blur(0);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);
+  transition-duration:var(--panel-open-dur)}
+@media (prefers-reduced-motion:reduce){.sheet.t-panel-slide{transform:none;filter:none;transition:opacity .2s ease}} /* a cross-fade instead */
 /* Response: feedback on press, instantly */
 .btn:active,.qa:active,.hit:active,.cswap:active,.syncb:active,.clock:active,.days button:active,.steplist button:active,.tabs a:active,.seg button:active,.bookref:active{transform:scale(.96);transition:transform 100ms ease-out}
 @media (prefers-reduced-motion:reduce){.btn:active,.qa:active,.hit:active,.cswap:active,.syncb:active,.clock:active,.days button:active,.steplist button:active,.tabs a:active,.seg button:active,.bookref:active{transform:none}}
@@ -405,6 +412,7 @@ main{grid-row:1/3;grid-column:1}
   .tile,.stepcard,.qa,.hit,.steplist button,.days button{background:var(--s1)}
   .seg,.btn.ghost,.cswap,.clock,.syncb{background:var(--s2)}
   .tabs,.sheet,header::before{background:#0f1514;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .sheet.t-panel-slide[data-open]{-webkit-backdrop-filter:none;backdrop-filter:none}
   .tabs{--tabs-pill-bg:var(--s3)}
 }
 @media (prefers-contrast:more){
